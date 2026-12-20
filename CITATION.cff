@@ -13,6 +13,17 @@ url: "https://github.com/ycmath/cantor-warp-zk"
 license: MIT
 version: "1.0.0"
 date-released: "2026-12-20"
+doi: "10.5281/zenodo.25448670"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25448670"
+    description: "Zenodo Concept DOI (all versions)"
+  - type: doi
+    value: "10.5281/zenodo.25448671"
+    description: "Zenodo v1.0.0 Version DOI"
+  - type: url
+    value: "https://hal.science/hal-05917384"
+    description: "HAL Preprint (hal-05917384v1; https://hal.science/view/index/docid/5917384)"
 abstract: >-
   Zero-dependency Safe-Rust (#![forbid(unsafe_code)]) implementation, standalone
   Mathlib-free Lean 4.36.0 formalization, and reproducible LNCS manuscript for

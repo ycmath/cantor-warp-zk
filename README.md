@@ -1,6 +1,7 @@
 # Cantor-WARP ZK (`Post-DKTTZ` Streaming Post-Quantum ZK over Cantor Binary Towers)
 
-**Repository:** `https://github.com/ycmath/cantor-warp-zk`
+**Author:** Won Chul Yang (Independent Researcher) · [`wcy0969@gmail.com`](mailto:wcy0969@gmail.com) · [ORCID 0009-0004-6447-2688](https://orcid.org/0009-0004-6447-2688)  
+**Repository:** <https://github.com/ycmath/cantor-warp-zk> · **Zenodo DOI:** [10.5281/zenodo.25448670](https://doi.org/10.5281/zenodo.25448670) (`v1.0.0`: [10.5281/zenodo.25448671](https://zenodo.org/records/25448671)) · **HAL Preprint:** [`hal-05917384v1`](https://hal.science/hal-05917384) ([record](https://hal.science/view/index/docid/5917384)) · **License:** [MIT](LICENSE) (code, Lean 4 proofs, ledgers) / CC BY 4.0 (manuscript) · **Citation:** [CITATION.cff](CITATION.cff)
 
 Zero-dependency `#![forbid(unsafe_code)]` Safe-Rust + Mathlib-free Lean 4.36.0 (`7 files | 73/73 decls | 0 sorry / 0 custom axioms / 0 native_decide / 0 warnings`) + reproducible 22-page LNCS manuscript for **Post-DKTTZ Cantor-WHIR / Cantor-WARP** under strict **QROM-BCS (`IACR 2025/2166`)** security and **BCIKS20 explicit-constant Johnson ($m=4$)** proximity bounds.
 

@@ -4,14 +4,20 @@ This submission kit provides ready-to-paste metadata, licensing, DOI-separation 
 
 ---
 
-## 1. Publication Architecture & DOI-Separation Workflow
+## 1. Live Archival Identifiers & Publication Architecture
 
-To establish a clean, permanent, and conflict-free scholarly record across open-access archives:
+Verified live archival identifiers (`2026-12-20`):
 
-1. **OSF Preprints (Primary Preprint DOI):** Upload `paper/cantor_warp_zk.pdf` under **CC BY 4.0** to mint the canonical preprint DOI (`10.31219/osf.io/<id>`).
-2. **HAL (`hal.science`, CNRS Open Archive):** Deposit `paper/cantor_warp_zk.pdf` as document type **Preprint / Working Paper** in domain **Computer Science -> Cryptography and Security (`info.info-cr`)** under **CC BY 4.0**. Paste the OSF Preprint DOI into HAL's external `DOI` reference field rather than minting a duplicate preprint DOI, preserving a single canonical preprint identifier across OSF, HAL, and downstream indexers.
-3. **Zenodo (Software & Dataset Archival DOI):** Upload the repository archive (configured by `.zenodo.json` and `CITATION.cff`) with `upload_type: software` under the **MIT** license to mint a separate Software/Dataset DOI (`10.5281/zenodo.<id>`). Add `related_identifiers` with relation `isSupplementTo` pointing to the OSF Preprint DOI, then back-link the Zenodo DOI on the OSF and HAL records.
-4. **Optional IACR Cryptology ePrint Archive (`eprint.iacr.org`):** Optionally submit `paper/cantor_warp_zk.pdf` to IACR ePrint using the `<= 120`-character keyword variant below and cross-reference the Zenodo software DOI. For double-blind peer-reviewed venue submission, use `cantor_warp_zk_anon.pdf` from the GitHub Release `v1.0.0` assets (or reproduce locally via `python3 -B paper/build_paper.py`; verified 0 identity leaks).
+- **Zenodo Concept DOI (all versions, MIT software archive):** `10.5281/zenodo.25448670` (`https://doi.org/10.5281/zenodo.25448670`)
+- **Zenodo `v1.0.0` Version DOI:** `10.5281/zenodo.25448671` (`https://zenodo.org/records/25448671`)
+- **HAL Preprint (`hal.science`, CC BY 4.0):** `hal-05917384v1` (`https://hal.science/hal-05917384`, record view `https://hal.science/view/index/docid/5917384`)
+
+To maintain a clean, permanent, and conflict-free scholarly record across open-access archives:
+
+1. **HAL (`hal.science`, CNRS Open Archive — Primary Open Preprint Record):** `paper/cantor_warp_zk.pdf` is deposited as document type **Preprint / Working Paper** in domain **Computer Science -> Cryptography and Security (`info.info-cr`)** under **CC BY 4.0** under identifier **`hal-05917384v1`** (`https://hal.science/hal-05917384`).
+2. **Zenodo (Software & Dataset Archival DOI):** The GitHub `v1.0.0` release archive (configured by `.zenodo.json` and `CITATION.cff`, `upload_type: software`, **MIT** license) is archived under Concept DOI **`10.5281/zenodo.25448670`** (`v1.0.0` Version DOI **`10.5281/zenodo.25448671`**). Metadata-only commits to `main` are pushed without creating duplicate git tags so Zenodo does not mint duplicate software versions.
+3. **OSF Mirroring (Regular OSF Project):** Because OSF Preprints (`provider: osf`) closed new submissions (`HTTP 409`), optional OSF mirroring uses a regular **OSF Project** (`10.17605/OSF.IO/...`) cross-linked to `hal-05917384v1` and `10.5281/zenodo.25448670`.
+4. **Optional IACR Cryptology ePrint Archive (`eprint.iacr.org`):** Optionally submit `paper/cantor_warp_zk.pdf` to IACR ePrint using the `<= 120`-character keyword variant below and cross-reference `10.5281/zenodo.25448670` and `hal-05917384v1`. For double-blind peer-reviewed venue submission, use `cantor_warp_zk_anon.pdf` from the GitHub Release `v1.0.0` assets (or reproduce locally via `python3 -B paper/build_paper.py`; verified 0 identity leaks).
 
 ---
 
@@ -26,6 +32,9 @@ To establish a clean, permanent, and conflict-free scholarly record across open-
 - **Contact Email:** `wcy0969@gmail.com`
 - **ORCID:** `0009-0004-6447-2688` (`https://orcid.org/0009-0004-6447-2688`)
 - **Repository:** `https://github.com/ycmath/cantor-warp-zk`
+- **Zenodo Concept DOI (all versions):** `10.5281/zenodo.25448670` (`https://doi.org/10.5281/zenodo.25448670`)
+- **Zenodo `v1.0.0` Version DOI:** `10.5281/zenodo.25448671` (`https://zenodo.org/records/25448671`)
+- **HAL Preprint ID:** `hal-05917384v1` (`https://hal.science/hal-05917384` · `https://hal.science/view/index/docid/5917384`)
 - **Manuscript License:** `CC BY 4.0` (`https://creativecommons.org/licenses/by/4.0/`)
 - **Code, Lean 4 Proofs & Ledger License:** `MIT` (`https://opensource.org/licenses/MIT`)
 - **Language:** English (`en`)
@@ -100,10 +109,10 @@ python3 -B scripts/measure_rss.py
 
 ---
 
-## 7. Pre-Upload Checklist
+## 7. Archival Checklist
 
-- [ ] Confirm `paper/cantor_warp_zk.pdf` SHA-256 equals `6b5ac275e58792adb7f203aa915238dcb319c5558faa7ff3796e25bc03fcdd8a` (`22 pp`).
-- [ ] Upload `paper/cantor_warp_zk.pdf` to **OSF Preprints** under `CC BY 4.0` and record the minted OSF DOI.
-- [ ] Upload `paper/cantor_warp_zk.pdf` to **HAL (`hal.science`)** as `Preprint, Working Paper` (`info.info-cr`) under `CC BY 4.0`, linking the OSF DOI in the external `DOI` field (no duplicate DOI minted).
-- [ ] Archive the repository on **Zenodo** (`upload_type: software`, `MIT`, `.zenodo.json` + `CITATION.cff`), linking `isSupplementTo` -> OSF DOI, and record the Zenodo Software DOI on OSF and HAL.
+- [x] Confirm `paper/cantor_warp_zk.pdf` SHA-256 equals `6b5ac275e58792adb7f203aa915238dcb319c5558faa7ff3796e25bc03fcdd8a` (`22 pp`).
+- [x] Deposit `paper/cantor_warp_zk.pdf` on **HAL (`hal.science`)** as `Preprint, Working Paper` (`info.info-cr`) under `CC BY 4.0` -> **`hal-05917384v1`** (`https://hal.science/hal-05917384`).
+- [x] Archive the `v1.0.0` repository release on **Zenodo** (`upload_type: software`, `MIT`, `.zenodo.json` + `CITATION.cff`) -> Concept DOI **`10.5281/zenodo.25448670`**, `v1.0.0` Version DOI **`10.5281/zenodo.25448671`**.
+- [ ] (Optional) Mirror the manuscript and links in a regular **OSF Project** (`10.17605/OSF.IO/...`; OSF Preprints `provider: osf` closed new submissions with `HTTP 409`).
 - [ ] (Optional) Mirror `paper/cantor_warp_zk.pdf` on **IACR ePrint** using the 110-character keyword list above.
