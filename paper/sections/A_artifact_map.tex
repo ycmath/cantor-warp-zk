@@ -1,0 +1,51 @@
+\section{Artifact Map and Reproducibility}
+\label{app:artifact_map}
+
+All software, benchmarks, and formal proofs are self-contained with zero external third-party packages.
+{\sloppy
+\begin{itemize}
+  \item \emph{Rust Toolchain.} Compiler \texttt{rustc 1.87.0} and \texttt{cargo 1.87.0}, crate root \path{crates/cantor_warp_zk/Cargo.toml} using release profile \texttt{opt-level=3}, \texttt{lto="thin"}, \texttt{codegen-units=1}, and \texttt{RUSTFLAGS="-C target-cpu=native"}.
+  \item \emph{Lean Toolchain.} Standalone Mathlib-free Lean~4.36.0 pinned in \path{lean4/lean-toolchain} with zero external Lake dependencies.
+  \item \emph{Rust Modules (\path{crates/cantor_warp_zk/src/}).}
+    \begin{itemize}
+      \item \path{cantor_tower.rs} implements the constant-time Cantor binary tower $F_0 \dots F_9 = \GF{512}$, prepacked $F_5$ public matrices, and extension-field scalers.
+      \item \path{cantor_ntt.rs} implements coset-streaming Cantor additive NTT, Lin--Chung--Han novel basis folding, and the characteristic-2 zero-sum ZK blinder.
+      \item \path{shake256.rs} and \path{merkle_qrom.rs} implement FIPS~202 SHAKE256-256/384, four-way batched Keccak-$f[1600]$, the $O(\log M)$-slot streaming Merkle frontier, and canonical deduplicated multi-proofs.
+      \item \path{whir_streaming.rs} and \path{warp_ivc.rs} implement Mode~A pure-RAM coset-streaming Cantor-WHIR across all four regimes and Mode~B one-pass linear chunk-accumulated WARP-IVC ($B=2^{13}$).
+      \item \path{bin/bench_warp.rs} and \path{bin/dudect_warp.rs} implement the isolated benchmark runner (with 11-class tamper suite) and Dudect constant-time verifier.
+    \end{itemize}
+\end{itemize}
+}
+
+\clearpage
+\subsection{Ledger-to-Table Provenance and Verification Commands}
+
+Table~\ref{tab:artifact_ledgers} maps each manuscript table and figure to its verified repository JSON ledger and reproduction command.
+
+\begin{table}[htbp]
+\centering
+\caption{Artifact provenance mapping between manuscript elements and verified repository ledgers.}
+\label{tab:artifact_ledgers}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Manuscript Element & Source Ledger & Verification Entrypoint \\
+\midrule
+Prop.~\ref{prop:pullback}, Table~\ref{tab:dkttz_field_sweep} & \path{phase0/redteam_dkttz_results.json} & \path{redteam_dkttz_eval.py} \\
+Thm.~\ref{thm:impossibility_20kb}, Table~\ref{tab:pareto_sizes} & \path{phase0/warp_budget_results.json} & \path{warp_budget_proto.py} \\
+Table~\ref{tab:lean_modules} (Lean~4) & \path{lean4/track_b_lean_audit.json} & \path{verify_track_b_lean.py} \\
+Tables~\ref{tab:mode_a_eval}--\ref{tab:mode_b_eval}, Figs.~\ref{fig:pareto_sizes}--\ref{fig:rss_and_timing} & \path{results/trackb_phase2_bench.json} & \path{scripts/measure_rss.py} \\
+Sec.~\ref{sec:eval_security} (Dudect, ASM) & \path{results/trackb_phase2_bench.json} & \texttt{dudect\_warp} \\
+Phase~1 baseline columns & \path{results/trackb_phase1_bench.json} & \path{scripts/measure_rss.py} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All unit tests, formal proofs, figures, and both camera-ready and double-blind manuscript builds are reproduced by the following commands.
+\begin{verbatim}
+RUSTFLAGS="-C target-cpu=native" cargo test --release --lib
+python -B lean4/verify_track_b_lean.py
+python -B paper/figures/make_figures.py --verify-only
+python -B paper/build_paper.py
+\end{verbatim}

@@ -1,0 +1,6 @@
+name = "TrackBGate"
+version = "0.1.0"
+defaultTargets = ["TrackBGate"]
+
+[[lean_lib]]
+name = "TrackBGate"

@@ -1,0 +1,20 @@
+\title{Post-DKTTZ Cantor-WHIR and Streaming Zero-Knowledge Arguments in the QROM}
+\titlerunning{Post-DKTTZ Cantor-WHIR and Streaming ZK in the QROM}
+
+\ifanonymous
+\author{Anonymous Author(s)}
+\authorrunning{Anonymous Author(s)}
+\institute{}
+\else
+\author{Won Chul Yang\orcidID{0009-0004-6447-2688}}
+\authorrunning{W. C. Yang}
+\institute{Independent Researcher\\
+\email{wcy0969@gmail.com}}
+\fi
+
+\maketitle
+
+\begin{abstract}
+Refutations of beyond-Johnson Reed--Solomon proximity-gap conjectures over binary fields, paired with quadratic extraction losses in the quantum random oracle model (QROM) for the BCS compiler, invalidate capacity-regime parameterizations of hash-based zero-knowledge arguments. We analyze, design, formally verify, and implement a post-DKTTZ streaming zero-knowledge architecture operating strictly inside the Cantor Artin--Schreier binary tower $\F_2 \subset \F_4 \subset \dots \subset \GF{512}$ with zero polynomial quotient rings, zero trapdoors, zero secret-dependent restarts, and zero verification failure rate. First, we exhibit concrete Cantor-tower additive-subspace pullback counterexamples on $\GF{8} \subset \GF{16}$ violating naive capacity predictions by $16.50\times$ at quotient size $M=16$ and at least $127.28\times$ at $M=32$, prove the impossibility of power-of-two multiplicative Folded-RS in any binary tower, and establish that single-challenge $\GF{128}$ fails even proved Johnson bounds at $N=2^{20}$, forcing challenge escalation to $\GF{256}$ for ROM-128 and QROM-85 and to single-repetition $\GF{512}$ for QROM-128. Second, we prove a deduplicated binary Merkle lower bound showing that sub-20\,KB proofs are unattainable at 128-bit QROM-BCS, and construct standalone Cantor-WHIR under explicit-constant BCIKS20 Johnson bounds ($m=4$), achieving 92.73\,KB at strict ROM-128, 123.70\,KB at QROM-85, 242.42\,KB at QROM-128 with 32-byte digests, and 287.19\,KB at unconditional 48-byte QROM-128 for $N=2^{20}$. Third, we build a zero-dependency safe-Rust coset-streaming prover (Mode~A WHIR proving $N=2^{20}$ in $32.36\text{--}59.87$\,s on 4 threads, a $12.94\times\text{--}13.99\times$ speedup over the unaccelerated baseline, and Mode~B one-pass linear WARP-IVC processing $N=2^{24}$ in $1.60\text{--}2.36$\,s) verified below 1\,MiB OS peak RSS delta across all 28 single- and four-thread runs, alongside 73 machine-checked theorems in Mathlib-free Lean~4.
+\keywords{Reed--Solomon proximity gaps \and Cantor binary tower \and Quantum random oracle model \and Streaming zero-knowledge proofs \and Formal verification.}
+\end{abstract}

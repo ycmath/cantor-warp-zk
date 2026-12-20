@@ -1,0 +1,50 @@
+\section{Introduction}
+\label{sec:intro}
+
+Hash-based succinct non-interactive zero-knowledge arguments built from Reed--Solomon (RS) Interactive Oracle Proofs (IOPs)~\cite{bcs16tcc,bbhr18fri} and binary extension towers~\cite{cantor1989arithmetical,dp25binius,dp24fribinius} eliminate algebraic trapdoors, avoid structured lattice rings, and execute native characteristic-2 arithmetic without embedding overhead. Two recent developments reshape the concrete parameter space of this family. First, Dao, Kominers, Thaler, and Zheng (DKTTZ)~\cite{dktz26binary} constructed counterexamples to beyond-Johnson proximity gaps over binary fields on additive subspaces, extending earlier refutations of capacity-regime RS conjectures~\cite{cs25conjectures,dg25distances,bkr10tit}. Second, Chiesa, Di, Hu, and Zheng~\cite{cdhz25qrombcs} proved adaptively secure straightline quantum extraction for the BCS compiler in the quantum random oracle model (QROM), showing that total quantum knowledge error scales quadratically with the adversary's query count $Q$ against round-by-round (RBR) IOP soundness and cubically against Merkle hash collision resistance~\cite{bht98latin}.
+
+Together, these results leave a narrow and concrete design corridor. Any binary-tower proof system claiming conjecture-free post-quantum security must restrict decoding proximity to the proved Johnson radius $\delta_J = 1 - \sqrt{\rho}(1 + \frac{1}{2m})$ of Ben-Sasson, Carmon, Ishai, Kopparty, and Saraf (BCIKS20)~\cite{bciks23jacm}, pay the full quadratic QROM-BCS query penalty on both folding soundness and Merkle openings, and respect the memory hierarchy of streaming provers when witness sizes exceed working RAM~\cite{hk81stoc}.
+
+\paragraph{Architectural Invariants.}
+Every layer of our design satisfies five invariants.
+\begin{enumerate}
+  \item \emph{I1 (No quotient rings or quasi-cyclic codes).} All field arithmetic stays inside the Cantor Artin--Schreier binary tower $F_0 \subset F_1 \subset \dots \subset F_9 = \GF{512}$~\cite{cantor1989arithmetical} with $\F_2$-linear additive evaluation subspaces~\cite{lch14focs}.
+  \item \emph{I2 (No trapdoors).} Commitments rely exclusively on transparent domain-separated SHAKE256~\cite{fips202} binary Merkle trees.
+  \item \emph{I3 (No secret-dependent restarts).} The prover transcript is deterministic conditioned on the witness and blinding seed, and proof-of-work (PoW) grinding acts solely on public transcript roots.
+  \item \emph{I4 (Zero verification failure rate).} Exact characteristic-2 field arithmetic and vanishing-subspace blinding guarantee completeness with $\mathrm{DFR} = 0$.
+  \item \emph{I5 (Auditable zero-dependency safe implementation and standalone formalization).} All theorems are machine-checked in Lean~4 without external mathematical libraries, and all software components compile under safe Rust with zero external crates.
+\end{enumerate}
+
+\paragraph{Contributions.}
+We establish four concrete results under invariants I1--I5.
+\begin{enumerate}
+  \item \emph{Concrete Cantor-Tower Obstructions and Mandatory Field Escalation.} We construct explicit subspace-pullback line counterexamples on Cantor $\GF{8} \subset \GF{16}$ at rate $\rho = 1/4$ that yield $4{,}225/65{,}536$ bad challenges ($16.50\times$ above $N/q$) at quotient size $M=16$ and at least $32{,}583/65{,}536$ ($\ge 127.28\times$) at $M=32$, collapsing to $0.00$ bits of soundness over $\GF{128}$ at $N=2^{20}$ and $M=256$. We prove formally that power-of-two multiplicative subgroups vanish in every binary tower ($2^{2^k}-1$ is odd), eliminating multiplicative Folded-RS on Cantor additive domains. We further prove via exact integer arithmetic that single-challenge $\GF{128}$ attains only $56.9\text{--}70.9$ bits of BCIKS20 Johnson soundness at $N=2^{20}$, forcing challenge escalation to $\GF{256}$ (Tower~8) for ROM-128 and QROM-85 and to single-repetition $\GF{512}$ (Tower~9) for QROM-128.
+  \item \emph{Proof-Size Lower Bound and Post-DKTTZ Cantor-WHIR Pareto.} Using exact deduplicated binary Merkle expectations, we prove that even an idealized single-tree capacity oracle requires at least $31.75$\,KB at $N=2^{20}$, $\rho=1/32$, $w=20$ under 128-bit QROM-BCS (with proved Johnson $m=4$ single-tree floors at $60.56$\,KB for 32-byte digests and $85.64$\,KB for 48-byte digests), establishing that sub-20\,KB proofs are unattainable. Instantiating WHIR~\cite{acfy25whir} over Cantor additive subspaces under explicit-constant BCIKS20 ($m=4$) achieves live wire sizes of $92.73$\,KB (strict ROM-128, Tower~8), $123.70$\,KB (QROM-85, Tower~8), $242.42$\,KB (QROM-128 with 32-byte digests, Tower~9), and $287.19$\,KB (unconditional 48-byte QROM-128, Tower~9) at $N=2^{20}$.
+  \item \emph{Sub-Megabyte Streaming Provers (Mode~A WHIR and Mode~B WARP-IVC).} We exploit additive subspace coset invariance to evaluate the Cantor additive NTT and multi-round WHIR folding in $O(B)$ working memory without materializing $O(N)$ or $O(N/2^b)$ buffers. Combining 256-bit SWAR tower arithmetic, Four-Russians bit-sliced extension scalers, fused OOD-sumcheck rank-1 tables, four-way Keccak-$f[1600]$ Merkle hashing, and zero-allocation persistent worker pools drives $N=2^{20}$ Mode~A proving down to $32.36\text{--}59.87$\,s on 4 threads ($12.94\times\text{--}13.99\times$ faster than the initial baseline) while keeping all 28 isolated child-process OS peak RSS deltas strictly below $1{,}024$\,KiB ($528\text{--}1{,}004$\,KiB in Mode~A and $232\text{--}800$\,KiB in Mode~B). Mode~B one-pass linear chunk-accumulated WARP-IVC~\cite{bcfw25warp} ($B=2^{13}$) processes $N=2^{24}$ ($256$\,MiB raw witness) in $1.60\text{--}2.36$\,s on 4 threads, bypassing the Hong--Kung quadratic wall of pure-RAM streaming at $N=2^{24}$.
+  \item \emph{Machine-Checked Formal Gate and Constant-Time Engineering.} We formalize 73 declarations across 7 Mathlib-free Lean~4 modules covering the inductive Cantor tower, integer Johnson caps, $\GF{4}$ pullback collisions, QROM-BCS bounds, four anti-cheat parameter lemmas, explicit squared BCIKS20 certificates, zero-knowledge blinding bijections, and coset-streaming NTT completeness. We pair this formal gate with a zero-dependency safe-Rust implementation achieving zero scalar division instructions in release assembly, passing Dudect timing checks ($\max |t| = 1.9248 < 4.5$), and rejecting $70/70$ active tamper attempts across 11 fault classes.
+\end{enumerate}
+
+Table~\ref{tab:intro_comparison} places our concrete wire sizes alongside contemporary hash-based baselines~\cite{dp24fribinius,acfy25whir,fr25smallwood,fpr26smallwoodplus}, making explicit the security model, proximity assumption, and challenge field of each entry.
+
+\begin{table}[t]
+\centering
+\caption{Comparison of hash-based zero-knowledge proof sizes against contemporary 2024--2026 baselines at $N = 2^{20}$ witness elements ($\rho = 1/32$, $w = 20$ PoW for Cantor-WHIR). External baseline ranges are drawn from their cited publications.}
+\label{tab:intro_comparison}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}llllr@{}}
+\toprule
+System & Security Model & Proximity Basis & Field & Size \\
+\midrule
+Binius64~\cite{dp24fribinius} & ROM-128 & Conj. / Johnson & $\GF{128}$ & 250--500\,KiB \\
+SmallWood+~\cite{fr25smallwood,fpr26smallwoodplus} & ROM-128 & Code / DECS & $\GF{128}$ / Prime & 87--200\,KB \\
+WHIR~\cite{acfy25whir} & ROM-128 & Cap. / Johnson & Prime / $\GF{128}$ & 70--250\,KiB \\
+\midrule
+Cantor-WHIR (F128 ref.) & ROM-128 (gap) & Johnson ($m=4$) & $\GF{128}$ (1-rep) & 75.05\,KB \\
+Cantor-WHIR (strict ROM) & ROM-128 & BCIKS20 ($m=4$) & $\GF{256}$ (1-rep) & 92.73\,KB \\
+Cantor-WHIR (QROM-85) & QROM-85 (32\,B) & BCIKS20 ($m=4$) & $\GF{256}$ (1-rep) & 123.70\,KB \\
+Cantor-WHIR (QROM-128) & QROM-128 (32\,B) & BCIKS20 ($m=4$) & $\GF{512}$ (1-rep) & 242.42\,KB \\
+Cantor-WHIR (Strict BHT) & QROM-128 (48\,B) & BCIKS20 ($m=4$) & $\GF{512}$ (1-rep) & 287.19\,KB \\
+\bottomrule
+\end{tabular}
+\end{table}

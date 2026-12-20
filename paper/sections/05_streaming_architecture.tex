@@ -1,0 +1,52 @@
+\section{Sub-Megabyte Streaming Prover Architecture}
+\label{sec:streaming}
+
+Standard RS-IOP provers allocate $O(N/\rho)$ codeword arrays in RAM ($512$\,MiB at $N=2^{20}, \rho=1/32$ and $8$\,GiB at $N=2^{24}$). We eliminate all $O(N)$ and $O(N/2^b)$ allocations through two complementary streaming modes governed by the Hong--Kung I/O complexity boundary~\cite{hk81stoc}.
+
+\subsection{Mode~A: Coset-Streaming Cantor-WHIR in $O(B)$ RAM}
+\label{sec:mode_a}
+
+Let $D = V_b \oplus C$ decompose the evaluation subspace into a lower chunk subspace $V_b$ of size $B = 2^b$ and coset shifts $c \in C$. In the Cantor--Lin--Chung--Han novel polynomial basis~\cite{lch14focs}, any degree-$< N$ polynomial ($N = U \cdot B$) splits as
+\[
+  P(x) = \sum_{u=0}^{U-1} \sum_{\ell=0}^{B-1} a_{u,\ell}\, W_{\mathrm{up},u}(x)\, W_{\mathrm{lo},\ell}(x),
+\]
+where each upper basis polynomial $W_{\mathrm{up},u}$ is $\F_2$-linear and vanishes on $V_b$. By additivity, for every coset shift $c \in C$ and every lower offset $v \in V_b$,
+\begin{equation}
+\label{eq:coset_invariance}
+  W_{\mathrm{up},u}(c + v) = W_{\mathrm{up},u}(c) + W_{\mathrm{up},u}(v) = W_{\mathrm{up},u}(c).
+\end{equation}
+Consequently, evaluating $P$ on the entire coset $c + V_b$ collapses into two $O(B)$-RAM stages.
+\begin{enumerate}
+  \item \emph{Upper stream accumulation.} Stream the $U$ witness blocks sequentially into a single $B$-element buffer, setting $\mathrm{buf}[\ell] \leftarrow \sum_{u=0}^{U-1} W_{\mathrm{up},u}(c)\cdot a_{u,\ell}$.
+  \item \emph{Local lower butterfly.} Execute a size-$B$ in-place Cantor additive butterfly on $\mathrm{buf}[0..B)$ at coset shift $c$, emitting all $B$ codeword evaluations for the coset directly into an $O(\log M)$-slot streaming binary Merkle frontier.
+\end{enumerate}
+
+Because Round~1 in Cantor-WHIR has $N/16$ extension-field elements ($65{,}536$ elements of $64$\,B, totaling $4$\,MiB for Tower~9 at $N=2^{20}$), materializing Round~1 in RAM would break the 1\,MiB ceiling. Our prover therefore streams both Round~0 and Round~1 directly from the read-only witness stream by composing the Round-0 folding tensor on the fly, switching to an in-RAM buffer once $2^{v_i} \le 2^{12}$ ($\le 256$\,KiB). Authentication paths are captured in a single streaming pass over queried subtrees using exact canonical sibling deduplication.
+
+\paragraph{Hong--Kung Pure-RAM Tradeoff.}
+In pure RAM without disk spill, streaming $n/B$ cosets requires reading the witness $n/B$ times, incurring $O(N \cdot (n/B))$ field scalings in line with the red-blue pebble bound of Hong and Kung~\cite{hk81stoc}. Analytical RAM accounting places Mode~A peak working memory at $497.84$\,KiB ($N=2^{16}$), $595.53$\,KiB ($N=2^{20}$), and $723.28$\,KiB ($N=2^{24}$), remaining strictly below 1\,MiB at every scale while crossing into a quadratic compute wall at $N=2^{24}$ ($2^{38.5}$ multiplications).
+
+\subsection{Mode~B: One-Pass Linear Chunk-Accumulated WARP-IVC}
+\label{sec:mode_b}
+
+To scale linearly past $N = 2^{20}$ within the same 1\,MiB memory envelope, Mode~B adapts WARP linear accumulation~\cite{bcfw25warp} to fixed chunks of size $B = 2^{13} = 8{,}192$ elements ($128$\,KiB in $\GF{128}$). A witness of size $N = K \cdot B$ ($K = 2{,}048$ chunks at $N = 2^{24}$, $256$\,MiB raw) is processed in strictly one linear pass.
+\begin{enumerate}
+  \item Maintain a single running folded accumulator $\mathrm{Acc} \in F_{\mathrm{ch}}^B$ at full extension-field width ($256$\,KiB for Tower~8 $\GF{256}$ and $512$\,KiB for Tower~9 $\GF{512}$).
+  \item For each incoming chunk $w^{(t)} \in \GF{128}^B$, commit to $w^{(t)}$ via a streaming Merkle frontier (using either a direct 512-leaf chunk commitment or a full coset-streamed Cantor additive-RS NTT over a 32\,KiB scratch buffer), absorb the root into the QROM-BCS transcript, derive challenge $\gamma_t \in F_{\mathrm{ch}}$, and fold linearly $\mathrm{Acc} \leftarrow \mathrm{Acc} + \gamma_t \cdot \iota(w^{(t)})$.
+  \item After all $K$ chunks, commit $\mathrm{Acc}$ via coset-streaming Cantor additive-RS NTT ($1{,}024$-element scratch buffer, $32$\,KiB in Tower~8 or $64$\,KiB in Tower~9) and emit a compact accumulation receipt ($216$\,B for Tower~8, $360$\,B for Tower~9) binding the accumulator root, OOD evaluation, sum claim, and final transcript digest.
+\end{enumerate}
+
+By linearity of the Cantor additive NTT (machine-checked in Section~\ref{sec:formal}), $\mathsf{NTT}(\mathrm{Acc}) = \sum_{t=0}^{K-1} \gamma_t \cdot \mathsf{NTT}(\iota(w^{(t)}))$ holds with $\mathrm{DFR} = 0$. Analytical peak RAM stays constant at $607.62$\,KiB (Tower~8) and $927.62$\,KiB (Tower~9) for all $N \in \{2^{16}, 2^{20}, 2^{24}\}$.
+
+\subsection{Constant-Time and Safe-Rust Vectorization Discipline}
+\label{sec:ct_discipline}
+
+All Tower~7, Tower~8, and Tower~9 field operations are implemented in zero-dependency safe Rust without branches on secret inputs, without lookup tables indexed by secret values, and without scalar integer division instructions. To accelerate coset streaming while preserving bit-exact wire equality across thread counts and staying below the 1\,MiB RSS ceiling, our implementation combines six safe-Rust techniques.
+\begin{itemize}
+  \item \emph{Auto-vectorizable SWAR tower arithmetic.} Recursive Cantor multiplications operate on fixed-width \texttt{[u64; 4]} bit-sliced words enabling 256-bit SIMD lowering without unsafe intrinsics or secret-indexed tables.
+  \item \emph{Four-Russians bit-sliced public scalers.} Public upper-coset factors in $F_5 = \GF{32}$ and public extension scalars use 8-group 256-way Four-Russians bit-sliced linear maps with 16-lane bit-sliced accumulation, eliminating $93\%$ of bit-matrix untransposes.
+  \item \emph{Vectorized bottom-layer LCH butterflies.} The lower additive NTT stages process four lanes simultaneously while reusing a single contiguous coset buffer.
+  \item \emph{Single-pass fused OOD and sumcheck evaluation.} Rank-1 inner summary tables fuse out-of-domain evaluation with the coupled $b$-round sumcheck into one streaming pass over the witness.
+  \item \emph{Register-resident four-way Keccak-$f[1600]$ Merkle hashing.} Round-0 leaf hashing operates zero-copy and compresses 16-leaf subtrees four nodes at a time, vectorizing $87.5\%$ of internal Merkle compressions.
+  \item \emph{Zero-allocation persistent worker pools and deterministic PoW.} Four worker threads share read-only coset chunks and reuse heap buffers across rounds, while lockstep 4,096-nonce windows select the minimum valid PoW nonce deterministically so 1-thread and 4-thread proofs are bit-for-bit identical.
+\end{itemize}

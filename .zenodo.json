@@ -1,0 +1,35 @@
+{
+  "upload_type": "software",
+  "title": "Post-DKTTZ Cantor-WHIR and Streaming Zero-Knowledge Arguments in the QROM (Software, Lean 4 Proofs, and Reproducibility Artifact)",
+  "creators": [
+    {
+      "name": "Yang, Won Chul",
+      "affiliation": "Independent Researcher",
+      "orcid": "0009-0004-6447-2688"
+    }
+  ],
+  "description": "Zero-dependency Safe-Rust (#![forbid(unsafe_code)], 0 external crates, 9/9 release tests) implementation, standalone Mathlib-free Lean 4.36.0 formal verification suite (7 files, 73 audited declarations, 0 sorry, 0 custom axioms, 0 native_decide, 0 warnings), verified Phase 0/1/2 JSON ledgers, and reproducible 22-page LNCS manuscript sources for post-DKTTZ streaming zero-knowledge arguments built strictly inside the Cantor Artin-Schreier binary field tower F_0 .. F_9 = GF(2^512) under explicit-constant BCIKS20 Johnson proximity bounds (m=4) and QROM-BCS (IACR 2025/2166) security. Features concrete Cantor-tower additive-subspace pullback counterexamples on GF(2^8) subset GF(2^16) (16.50x at M=16, >=127.28x at M=32, 0.00 b at M=256 over GF(2^128)); formal impossibility of power-of-two multiplicative Folded-RS and sub-20 KB QROM-128 proofs; standalone Cantor-WHIR live wire sizes at N=2^20 (92.73 KB strict ROM-128 in 32.36 s 4T, 123.70 KB QROM-85 in 34.22 s 4T, 242.42 KB QROM-128 32 B in 59.87 s 4T, 287.19 KB unconditional 48 B QROM-128 in 57.12 s 4T; 12.94x-13.99x speedup over Phase 1); Mode B one-pass linear WARP-IVC processing N=2^24 (256 MiB witness) in 1.60 s (Tower 8) and 2.36 s (Tower 9) on 4 threads; 28/28 isolated child-process OS peak RSS deltas strictly below 1 MiB (both 1T and 4T); 70/70 11-class active tamper rejection; 0 scalar div/idiv instructions in release x86-64 assembly; and 7/7 passing Dudect constant-time checks (max |t| = 1.9248 < 4.5). Disclosure: automated software-engineering, mathematical-drafting, and proof-assistance tools assisted in design, implementation, formalization, and manuscript drafting; the work has received no independent human peer review, and the author takes full responsibility.",
+  "license": "mit",
+  "version": "1.0.0",
+  "language": "eng",
+  "keywords": [
+    "post-quantum cryptography",
+    "zero-knowledge proofs",
+    "Reed-Solomon proximity gaps",
+    "Cantor tower",
+    "QROM-BCS",
+    "WHIR",
+    "WARP accumulation",
+    "streaming prover",
+    "constant-time Rust",
+    "Lean 4",
+    "formal verification"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/ycmath/cantor-warp-zk/tree/v1.0.0",
+      "relation": "isIdenticalTo",
+      "scheme": "url"
+    }
+  ]
+}

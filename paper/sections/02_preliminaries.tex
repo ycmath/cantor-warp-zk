@@ -1,0 +1,51 @@
+\section{Preliminaries}
+\label{sec:prelims}
+
+\subsection{The Cantor Artin--Schreier Binary Tower}
+\label{sec:cantor_tower}
+
+Cantor~\cite{cantor1989arithmetical} defines an ascending tower of characteristic-2 finite fields $F_0 \subset F_1 \subset \dots \subset F_k = \GF{2^k}$ via iterated quadratic Artin--Schreier extensions. Set $F_0 = \F_2$ and $\beta_0 = 1 \in F_0$. For each $k \ge 0$, define $F_{k+1} = F_k[w_{k+1}]/(w_{k+1}^2 + w_{k+1} + \beta_k)$ with $\beta_{k+1} = w_{k+1}\beta_k$. Every element of $F_{k+1}$ is represented uniquely as $a_0 + a_1 w_{k+1}$ with $a_0, a_1 \in F_k$. Multiplication uses three recursive multiplications over $F_k$ (Karatsuba) plus one constant scaling by $\beta_k$, and inversion reduces recursively to a single norm inversion in $F_k$, given by
+\[
+  (a_0 + a_1 w_{k+1})^{-1} = \frac{(a_0 + a_1) + a_1 w_{k+1}}{a_0(a_0 + a_1) + \beta_k a_1^2}, \qquad (0)^{-1} = 0.
+\]
+The canonical inclusion $\iota_k : F_k \hookrightarrow F_{k+1}$ given by $a \mapsto a + 0\cdot w_{k+1}$ is an injective ring homomorphism. We use $F_7 = \GF{128}$ (16 bytes) for witness elements, $F_8 = \GF{256}$ (32 bytes) for ROM-128 and QROM-85 challenges, and $F_9 = \GF{512}$ (64 bytes) for single-repetition QROM-128 challenges.
+
+\subsection{Additive Reed--Solomon Codes and Proved Proximity Gaps}
+\label{sec:rs_bciks}
+
+Let $D \subset \F$ be an $\F_2$-linear evaluation subspace of dimension $d = \log_2 n$ ($|D| = n$) over a characteristic-2 field $\F$ of size $q = |\F|$. For message length $K = \rho n$ (rate $\rho \in (0,1)$), the additive Reed--Solomon code $\RS[\F, D, K]$ consists of all evaluation vectors $(f(x))_{x \in D}$ of univariate polynomials $f \in \F[X]$ with $\deg(f) < K$. Using the Lin--Chung--Han novel polynomial basis~\cite{lch14focs} induced by the subspace vanishing polynomials $W_i(X) = \prod_{v \in V_i}(X + v)$ for nested subspaces $V_0 \subset V_1 \subset \dots \subset V_d = D$, encoding and evaluation take $O(n \log n)$ operations in characteristic 2 without multiplicative roots of unity.
+
+For any two vectors $u, v \in \F^D$, let $\Delta(u, v) = \frac{1}{n}|\{x \in D : u(x) \ne v(x)\}|$ denote relative Hamming distance and $\Delta(u, C) = \min_{c \in C} \Delta(u, c)$. Ben-Sasson, Carmon, Ishai, Kopparty, and Saraf~\cite{bciks23jacm} proved correlated agreement for $\RS[\F, D, K]$ over arbitrary finite fields and arbitrary evaluation domains up to the Johnson radius.
+
+\begin{theorem}[BCIKS20 Explicit-Constant Johnson Correlated Agreement~\cite{bciks23jacm}]
+\label{thm:bciks}
+Let $C = \RS[\F, D, K]$ with $|D| = n$, rate $\rho = K/n$, and $q = |\F|$. Fix an integer multiplicity parameter $m \ge 3$ and set
+\[
+  \delta_J(\rho, m) = 1 - \sqrt{\rho}\left(1 + \frac{1}{2m}\right).
+\]
+If $u_0, u_1 \in \F^D$ satisfy $\Pr_{z \leftarrow \F}[\Delta(u_0 + z u_1, C) \le \delta_J(\rho, m)] > \varepsilon_{\mathrm{BCIKS}}(n, \rho, m, q)$, where
+\begin{equation}
+\label{eq:bciks_err}
+  \varepsilon_{\mathrm{BCIKS}}(n, \rho, m, q) = \frac{(m + 1/2)^7}{3\,\rho^{3/2}} \cdot \frac{n^2}{q},
+\end{equation}
+then there exist $c_0, c_1 \in C$ and a subset $S \subseteq D$ of density $|S|/n \ge 1 - \delta_J(\rho, m)$ such that $u_0|_S = c_0|_S$ and $u_1|_S = c_1|_S$.
+\end{theorem}
+
+Theorem~\ref{thm:bciks} holds unconditionally in characteristic 2 with explicit constants and zero asymptotic hidden factors. For $m=4$, $\delta_J(\rho, 4) = 1 - \frac{9}{8}\sqrt{\rho} = 1 - 1.125\sqrt{\rho}$. At $\rho = 1/32$, this yields $\delta_J(1/32, 4) \approx 0.80113$, providing $-\log_2(1 - \delta_J) \approx 2.3301$ soundness bits per query.
+
+A recent alternative, affine combiners $f(X) + (\alpha + \beta X)g(X)$ by Chiesa, Weissenberg, Yogev, and Zheng~\cite{cwyz26affine}, improves the asymptotic error dependence to $O_{\rho,\eta}(1/q + n^2/q^2)$ over arbitrary fields and domains up to $1 - \sqrt{\rho} - \eta$. Because its concrete constant $C(\rho, \eta)$ remains asymptotic, we certify all primary security claims strictly under explicit-constant BCIKS20 ($m=4$) and track affine combiners purely as a secondary comparison.
+
+\subsection{QROM-BCS Compilation and Quantum Hash Ceilings}
+\label{sec:qrom_bcs}
+
+Given an $R$-round Interactive Oracle Reduction or Proof ($\mathsf{IOR}$) with round-by-round (RBR) soundness error $\varepsilon_{\mathrm{rbr}}$ and a Merkle tree commitment $\MT$ instantiated with a $\lambda_H$-bit hash function, Chiesa, Di, Hu, and Zheng~\cite{cdhz25qrombcs} bound the adaptive straightline quantum extraction error of $\BCS[\mathsf{IOR}, \MT]$ against any $Q$-query QROM adversary by
+\begin{equation}
+\label{eq:qrom_bcs}
+  \varepsilon_{\BCS}(Q, \lambda_H) \le c_{\mathrm{qrom}}(Q+1)^2 \cdot \varepsilon_{\mathrm{rbr}} + C_{\mathrm{coll}} Q^3 \cdot 2^{-\lambda_H} + \varepsilon_{\mathrm{slack}}.
+\end{equation}
+Three structural consequences govern every parameter choice in this work.
+\begin{itemize}
+  \item \emph{Quadratic RBR requirement.} Achieving 128-bit quantum query security ($Q = 2^{128}$) with $c_{\mathrm{qrom}} = 16$ requires $\varepsilon_{\mathrm{rbr}} \le 2^{-260}$ (260 RBR bits). Balanced QROM-85 ($Q = 2^{85.3}$, matching the unconstrained BHT collision ceiling of a 256-bit hash) requires $\varepsilon_{\mathrm{rbr}} \le 2^{-175}$.
+  \item \emph{Merkle digest length and BHT collisions~\cite{bht98latin}.} Because the adversarial prover builds the Merkle tree in BCS, free-start collisions break binding in $O(2^{\lambda_H/3})$ quantum queries. Thus 16-byte ($\lambda_H=128$) digests fail at $Q = 2^{43}$ ($3\cdot 43 = 129 > 128$) and 24-byte ($\lambda_H=192$) digests collapse at $Q = 2^{64}$ ($3\cdot 64 = 192$). Both are disqualified. A 32-byte SHAKE256-256 digest provides 128-bit classical collision resistance, 128-bit Grover preimage resistance, and an unconstrained BHT ceiling of $Q = 2^{85.3}$. A 48-byte SHAKE256-384 digest satisfies $Q^3 / 2^{384} \le 1$ up to $Q = 2^{128}$ with zero qRAM or circuit-depth assumptions.
+  \item \emph{Grover half-effect on PoW.} A classical PoW grinding step of $2^w$ hashes reduces $\varepsilon_{\mathrm{rbr}}$ by $2^{-w}$, which saves only $w/2$ quantum query bits under the $(Q+1)^2$ scaling of~\eqref{eq:qrom_bcs}. Splitting total PoW $2^{20}$ across $R$ rounds yields $w_i = 20 - \lceil\log_2 R\rceil$ bits per round, while the $R$-round query union bound adds $+\lceil\log_2 R\rceil$ RBR bits to each round's query budget.
+\end{itemize}

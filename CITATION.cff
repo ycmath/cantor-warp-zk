@@ -1,0 +1,46 @@
+cff-version: 1.2.0
+message: "If you use this software, formal proofs, or manuscript in your research, please cite it using the metadata below."
+title: "Post-DKTTZ Cantor-WHIR and Streaming Zero-Knowledge Arguments in the QROM"
+type: software
+authors:
+  - family-names: "Yang"
+    given-names: "Won Chul"
+    affiliation: "Independent Researcher"
+    email: "wcy0969@gmail.com"
+    orcid: "https://orcid.org/0009-0004-6447-2688"
+repository-code: "https://github.com/ycmath/cantor-warp-zk"
+url: "https://github.com/ycmath/cantor-warp-zk"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-20"
+abstract: >-
+  Zero-dependency Safe-Rust (#![forbid(unsafe_code)]) implementation, standalone
+  Mathlib-free Lean 4.36.0 formalization, and reproducible LNCS manuscript for
+  post-DKTTZ streaming zero-knowledge arguments built strictly inside the Cantor
+  Artin-Schreier binary tower F_2 subset F_4 subset ... subset GF(2^512) under
+  explicit-constant BCIKS20 Johnson proximity bounds (m=4) and QROM-BCS
+  (IACR 2025/2166) post-quantum security. Includes executable Cantor-tower
+  additive-subspace pullback counterexamples on GF(2^8) subset GF(2^16)
+  (16.50x at M=16, >=127.28x at M=32, 0.00 bits over GF(2^128) at M=256),
+  formal impossibility of power-of-two multiplicative Folded-RS in any binary
+  tower, deduplicated binary Merkle lower bounds ruling out sub-20 KB QROM-128
+  proofs, standalone Cantor-WHIR wire sizes at N=2^20 (92.73 KB strict ROM-128
+  in 32.36 s 4T, 123.70 KB QROM-85 in 34.22 s 4T, 242.42 KB QROM-128 32 B in
+  59.87 s 4T, 287.19 KB strict 48 B QROM-128 in 57.12 s 4T; 12.94x-13.99x
+  speedup over Phase 1), Mode B one-pass linear WARP-IVC up to N=2^24 (256 MiB
+  witness in 1.60 s T8 / 2.36 s T9 4T), 28/28 isolated OS peak RSS deltas
+  strictly below 1 MiB (1T and 4T), 73 audited Mathlib-free Lean 4.36.0
+  declarations (0 sorry, 0 custom axioms, 0 native_decide, 0 warnings), 70/70
+  11-class active tamper rejection, 0 scalar div/idiv instructions in release
+  assembly, and 7/7 passing Dudect constant-time checks (max |t| = 1.9248 < 4.5).
+keywords:
+  - post-quantum cryptography
+  - zero-knowledge proofs
+  - Reed-Solomon proximity gaps
+  - Cantor tower
+  - QROM-BCS
+  - WHIR
+  - WARP accumulation
+  - streaming prover
+  - constant-time Rust
+  - Lean 4 formal verification

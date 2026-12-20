@@ -1,0 +1,62 @@
+\section{Proof-Size Lower Bound and Post-DKTTZ Cantor-WHIR}
+\label{sec:protocol}
+
+\subsection{Deduplicated Binary Merkle Lower Bound}
+\label{sec:merkle_floor}
+
+Consider any hash-based proof system committing to an evaluation vector of length $n = N/\rho$ packed into $M = n / k_{\mathrm{pack}} = 2^h$ leaves of a binary Merkle tree with $\lambda_H$-bit digests ($d_H = \lambda_H/8 \ge 32$ bytes) and opening $q$ uniformly random leaves. Each internal node at height $\ell \in \{0, \dots, h-1\}$ enters the deduplicated authentication path if and only if at least one of its two subtrees of size $2^\ell$ is queried while the sibling subtree is unqueried. By linearity of expectation, the expected sibling count satisfies
+\begin{equation}
+\label{eq:dedup_merkle}
+  \mathbb{E}[S(M, q)] = \sum_{\ell=0}^{h-1} 2^{h-\ell}\left[\left(1 - \frac{2^\ell}{M}\right)^q - \left(1 - \frac{2^{\ell+1}}{M}\right)^q\right].
+\end{equation}
+For $a$-ary Merkle trees ($a \ge 2$), the sibling overhead per tree level scales as $(a-1)/\log_2 a$, which is uniquely minimized at $a = 2$. Packing $k_{\mathrm{pack}} = 2^b$ field elements per leaf reduces tree height by $b$ while increasing leaf payload by $k_{\mathrm{pack}}$, attaining a convex optimum at $k_{\mathrm{pack}} = 2$ for 32-byte digests and $k_{\mathrm{pack}} = 4$ for 48-byte digests. Monte Carlo verification over 200 canonical multi-proof trials confirms~\eqref{eq:dedup_merkle} within $0.08\%\text{--}0.26\%$ relative error (for example, $M=2^{20}, q=120$ gives $\mathbb{E}[S] = 1{,}465.11$ against an empirical mean of $1{,}463.90$).
+
+\begin{theorem}[Impossibility of Sub-20\,KB Proofs at 128-Bit QROM-BCS]
+\label{thm:impossibility_20kb}
+Fix $N = 2^{20}$ witness elements in $\GF{128}$, rate $\rho = 1/32$, $w = 20$ bits of classical PoW, and QROM-BCS target $Q = 2^{128}$ with $c_{\mathrm{qrom}} = 16$ ($\varepsilon_{\mathrm{rbr}} \le 2^{-260}$). Even under a hypothetical single-tree zero-folding-overhead oracle operating at the disproved RS capacity radius $\delta_{\mathrm{cap}} = 1 - \rho = 31/32$ (requiring $q = 48$ queries, $5.0$ bits/query), the expected deduplicated Merkle proof plus leaves and sumcheck transcript requires at least $31.75$\,KB ($32{,}512$\,B) with 32-byte digests. Under the proved Johnson limit $1-\sqrt{\rho}$ ($q=96$), the single-tree floor rises to $56.56$\,KB. Under explicit-constant BCIKS20 $m=4$ ($q=104$), the single-tree floor is $60.56$\,KB (32-byte digests) and $85.64$\,KB (48-byte digests). Even at $N = 2^{16}$, the capacity single-tree floor is $25.00$\,KB.
+\end{theorem}
+
+Theorem~\ref{thm:impossibility_20kb} establishes that sub-20\,KB hash-based proofs are mathematically unattainable under QROM-BCS~\cite{cdhz25qrombcs} regardless of folding ingenuity, motivating an exact characterization of the attainable post-DKTTZ Pareto frontier.
+
+\subsection{Standalone Post-DKTTZ Cantor-WHIR Construction}
+\label{sec:cantor_whir}
+
+We instantiate WHIR~\cite{acfy25whir} natively over the Cantor binary tower and additive subspaces~\cite{cantor1989arithmetical,lch14focs} with explicit-constant BCIKS20 ($m=4$) soundness and zero-knowledge blinding.
+
+\paragraph{Zero-Knowledge Blinding ($\mathrm{DFR}=0$).}
+Given a secret witness $w \in \GF{128}^N$ encoded on an $\F_2$-linear witness subspace $H \subset D_0$ ($|H| = N$, $|D_0| = N/\rho_0$), we apply vanishing-subspace blinding $f_{\mathrm{blind}}(x) = f(x) + Z_H(x)\cdot r(x)$ paired with a characteristic-2 zero-sum mask $b \in \GF{128}^N$ constructed by setting $b_0 = \sum_{j=1}^{N-1} b_j$ so that $\sum_{j=0}^{N-1} b_j = 0$ identically. On $H$, $Z_H(x) = 0$ yields $f_{\mathrm{blind}}(x) = f(x)$ and preserves every sumcheck inner product with $\mathrm{DFR} = 0$. At any off-domain Merkle query point $x \notin H$ ($Z_H(x) \ne 0$), the map $r \mapsto f(x) + Z_H(x)\cdot r$ is a bijection on the field with inverse $y \mapsto Z_H(x)^{-1}(y + f(x))$, providing information-theoretic hiding of off-domain openings.
+
+\paragraph{Rate-Shifting Cantor Additive Folding.}
+Fix initial rate $\rho_0 = 1/32$ ($\log_2 \rho_0^{-1} = 5$), folding factor $2^b$ with $b = 4$, rate-shift increment $\Delta r = 3$, and stopping dimension $v_{\mathrm{stop}} = 8$ ($2^8 = 256$ final coefficients). At round $i \in \{0, \dots, R-1\}$, the active polynomial has $2^{v_i}$ coefficients over $F_{\mathrm{ch}}$ (with $F_{\mathrm{ch}} = \GF{128}$ at $i=0$, $F_{\mathrm{ch}} = \GF{256}$ for ROM-128 and QROM-85 at $i \ge 1$, and $F_{\mathrm{ch}} = \GF{512}$ for QROM-128 at $i \ge 1$) evaluated on an additive domain $D_i$ of size $2^{v_i + r_i}$, where $v_{i+1} = v_i - b$ and $r_{i+1} = r_i + \Delta r$.
+
+Each round $i$ executes four steps under a domain-separated SHAKE256 Fiat--Shamir transcript.
+\begin{enumerate}
+  \item \emph{Commitment and out-of-domain (OOD) sample.} The prover commits to $f_i|_{D_i}$ grouped in coset leaves of size $2^b = 16$ via a binary SHAKE256 Merkle tree ($d_H \in \{32, 48\}$ bytes), absorbs the root, derives an OOD point $z_i \in F_{\mathrm{ch}} \setminus D_i$, and sends $f_i(z_i)$.
+  \item \emph{Coupled multilinear sumcheck.} The prover executes $b = 4$ rounds of degree-2 sumcheck reducing the OOD and previous-round linear constraints into a single folding vector $\vec{\alpha}_i \in F_{\mathrm{ch}}^b$.
+  \item \emph{Public-transcript PoW and coset queries.} The prover grinds a nonce on the public transcript root achieving $w_i = 20 - \lceil\log_2 R\rceil$ leading zero bits ($w_i = 19$ for $R=2$, $w_i = 18$ for $R=3, 4$), then derives $q_i$ coset indices in $D_i / V_b$. Accounting for the $R$-round query union bound $+\lceil\log_2 R\rceil$, the query count satisfies
+  \[
+    q_i = \left\lceil \frac{\lambda_{\mathrm{req}} + \lceil\log_2 R\rceil - w_i}{-\log_2(1 - \delta_J(2^{-r_i}, 4))} \right\rceil,
+  \]
+  where $\lambda_{\mathrm{req}} \in \{128, 175, 260\}$ for ROM-128, QROM-85, and QROM-128.
+  \item \emph{Cantor 2-to-1 additive folding.} Applying the additive quotient map $q_v(x) = x(x + v)$ iteratively $b$ times collapses each queried 16-element coset into a single folded evaluation in $D_{i+1}$ matching the verifier's algebraic consistency check. After $R$ rounds, the prover sends the final $2^{v_{\mathrm{stop}}}$ coefficients in the clear.
+\end{enumerate}
+
+Table~\ref{tab:pareto_sizes} presents the exact analytical proof-size Pareto across witness sizes $N \in \{2^{16}, 2^{20}, 2^{24}\}$ under $\rho_0 = 1/32$ and $w = 20$, contrasting single-tree floors with complete standalone Cantor-WHIR proofs.
+
+\begin{table}[t]
+\centering
+\caption{Post-DKTTZ analytical proof-size Pareto in KB ($\rho_0 = 1/32$, $w = 20$ PoW, explicit BCIKS20 $m=4$ Johnson radius, $R$-round query union bound). Columns show 1-tree lower bounds (1T) alongside standalone Cantor-WHIR (WHIR).}
+\label{tab:pareto_sizes}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Witness $N$ & Cap 1T & F128 & ROM-128 T8 & Q85 T8 & Q128 (32\,B) & Q128 (48\,B) \\
+ & (QROM) & (WHIR) & (1T / WHIR) & (WHIR) & (1T / WHIR) & (1T / WHIR) \\
+\midrule
+$2^{16}$ (1\,MiB)   & 25.00 & 48.95  & 23.03 / 60.64  & 80.36  & 46.81 / 156.73 & 65.39 / 181.20 \\
+$2^{20}$ (16\,MiB)  & 31.75 & 75.05  & 29.28 / 92.71  & 123.37 & 60.56 / 241.84 & 85.64 / 287.63 \\
+$2^{24}$ (256\,MiB) & 38.50 & 101.28 & 35.53 / 123.41 & 165.91 & 74.31 / 325.16 & 105.89 / 391.83 \\
+\bottomrule
+\end{tabular}
+\end{table}

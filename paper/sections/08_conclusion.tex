@@ -1,0 +1,10 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We have established concrete post-DKTTZ obstructions, proof-size lower bounds, streaming prover algorithms, and machine-checked formal certificates for zero-knowledge arguments inside the Cantor Artin--Schreier binary tower under QROM-BCS security. Concrete pullback counterexamples and odd multiplicative-group orders narrow the surviving design corridor to Cantor additive-RS at the proved Johnson bound with mandatory challenge escalation to $\GF{256}$ (ROM-128 and QROM-85) and single-repetition $\GF{512}$ (QROM-128). Standalone Cantor-WHIR achieves $92.73$\,KB (strict ROM-128) through $287.19$\,KB (unconditional 48-byte QROM-128) at $N=2^{20}$ in $32.36\text{--}59.87$\,s on 4 threads under 1\,MiB OS peak RSS, while one-pass linear WARP-IVC scales to $N=2^{24}$ ($256$\,MiB witness) in $1.60\text{--}2.36$\,s and $548\text{--}800$\,KiB RSS delta, backed by 73 Mathlib-free Lean~4 declarations.
+
+Three open problems remain for future work. These include extracting explicit non-asymptotic constants for affine combiners~\cite{cwyz26affine} in characteristic 2 to narrow the gap between Tower~8 and Tower~9, instantiating a succinct recursive IVC decider circuit over Mode~B chunk trees, and formalizing full QROM-BCS adaptive quantum extraction directly inside Lean~4.
+
+\subsection*{Statement on AI-Assisted Research, Machine Verification, and Review}
+
+Automated software-engineering, mathematical-drafting, and proof-assistance tools were used to assist with literature synthesis, Rust implementation, Lean~4 tactic structuring, benchmark automation, and manuscript drafting. All core algebraic theorems, parameter inequalities, and streaming identities were machine-checked by the standalone Lean~4.36.0 kernel (73 declarations across 7 Mathlib-free modules with zero unfinished proofs and zero custom axioms), and all proof sizes, OS peak RSS deltas, assembly audits, tamper suites, and timing statistics were reproduced directly by executable tests. This manuscript has not yet undergone independent human peer review, and all claims, code, and formal artifacts remain the sole responsibility of the author.

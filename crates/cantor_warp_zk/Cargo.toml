@@ -1,0 +1,11 @@
+[package]
+name = "cantor_warp_zk"
+version = "0.1.0"
+edition = "2021"
+description = "Track B Phase 1: Post-DKTTZ Cantor-WHIR & WARP-IVC Streaming PQ ZK (0-dep Safe-Rust, Tower 0..9, QROM-BCS 2025/2166, <1 MiB RAM)"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+panic = "abort"

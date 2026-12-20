@@ -1,0 +1,231 @@
+{
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "lean_version": "Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "mathlib_free": true,
+  "lean_files": [
+    "TrackBGate\\BciksExplicitCert.lean",
+    "TrackBGate\\CantorStreamingNtt.lean",
+    "TrackBGate\\CantorTower.lean",
+    "TrackBGate\\DkttzAndJohnson.lean",
+    "TrackBGate\\WarpAndQromBcs.lean",
+    "TrackBGate\\ZkBlinding.lean",
+    "TrackBGate.lean"
+  ],
+  "hygiene_hits": {},
+  "build_exit_code": 0,
+  "warnings_count": 0,
+  "audited_declarations_count": 73,
+  "all_axioms_standard": true,
+  "axiom_audit": {
+    "TrackBGate.CantorTower.instIsCharTwoFieldBool": [],
+    "TrackBGate.CantorTower.cantor_as_no_root": [
+      "propext"
+    ],
+    "TrackBGate.CantorTower.tower_field_aux": [
+      "propext"
+    ],
+    "TrackBGate.CantorTower.instIsCharTwoFieldTower": [
+      "propext"
+    ],
+    "TrackBGate.CantorTower.tEmbed_mul": [],
+    "TrackBGate.CantorTower.wGen_sq_add_wGen": [],
+    "TrackBGate.DkttzAndJohnson.agreeCount_add_hammingDist": [
+      "propext",
+      "Quot.sound"
+    ],
+    "TrackBGate.DkttzAndJohnson.hammingDist_symm": [
+      "propext"
+    ],
+    "TrackBGate.DkttzAndJohnson.hammingDist_triangle": [
+      "propext",
+      "Quot.sound"
+    ],
+    "TrackBGate.DkttzAndJohnson.two_mul_le_sq_add_sq": [
+      "propext",
+      "Quot.sound"
+    ],
+    "TrackBGate.DkttzAndJohnson.nat_cauchy_schwarz": [
+      "propext",
+      "Quot.sound"
+    ],
+    "TrackBGate.DkttzAndJohnson.agree_double_count": [
+      "propext",
+      "Quot.sound"
+    ],
+    "TrackBGate.DkttzAndJohnson.agree_sq_upper_bound": [
+      "propext",
+      "Quot.sound"
+    ],
+    "TrackBGate.DkttzAndJohnson.pairwise_agree_sum_bound": [
+      "propext",
+      "Quot.sound"
+    ],
+    "TrackBGate.DkttzAndJohnson.johnson_bound_exact_nat": [
+      "propext",
+      "Quot.sound"
+    ],
+    "TrackBGate.DkttzAndJohnson.johnson_list_size_bound": [
+      "propext",
+      "Quot.sound"
+    ],
+    "TrackBGate.DkttzAndJohnson.char2_coset_collapse_obstruction": [],
+    "TrackBGate.DkttzAndJohnson.subspaceVanishGF4_add": [],
+    "TrackBGate.DkttzAndJohnson.subspaceVanishGF4_zero_on_GF4": [],
+    "TrackBGate.DkttzAndJohnson.subspaceVanishGF4_image_in_GF4": [],
+    "TrackBGate.DkttzAndJohnson.dkttz_gf16_four_coset_collisions": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "TrackBGate.DkttzAndJohnson.gf16_johnson_strict_list_cap": [
+      "propext",
+      "Quot.sound"
+    ],
+    "TrackBGate.WarpAndQromBcs.NNRat.le_trans": [
+      "propext"
+    ],
+    "TrackBGate.WarpAndQromBcs.NNRat.add_le_add": [
+      "propext"
+    ],
+    "TrackBGate.WarpAndQromBcs.NNRat.mul_le_mul": [
+      "propext"
+    ],
+    "TrackBGate.WarpAndQromBcs.NNRat.pow_le_pow": [
+      "propext"
+    ],
+    "TrackBGate.WarpAndQromBcs.NNRat.oneSub_antitone": [
+      "propext",
+      "Quot.sound"
+    ],
+    "TrackBGate.WarpAndQromBcs.ratSum_le": [
+      "propext"
+    ],
+    "TrackBGate.WarpAndQromBcs.ratSum_const_le": [
+      "propext",
+      "Quot.sound"
+    ],
+    "TrackBGate.WarpAndQromBcs.warp_r_round_folding_soundness": [
+      "propext"
+    ],
+    "TrackBGate.WarpAndQromBcs.warp_total_iop_soundness": [
+      "propext",
+      "Quot.sound"
+    ],
+    "TrackBGate.WarpAndQromBcs.warp_uniform_iop_soundness": [
+      "propext",
+      "Quot.sound"
+    ],
+    "TrackBGate.WarpAndQromBcs.qrom_bcs_total_knowledge_error": [
+      "propext"
+    ],
+    "TrackBGate.WarpAndQromBcs.qrom_merkle_128bit_digest_bht_fails": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "TrackBGate.WarpAndQromBcs.qrom_merkle_192bit_collapses_at_2pow64_while_256bit_survives": [
+      "propext"
+    ],
+    "TrackBGate.WarpAndQromBcs.qrom_pow_grover_half_effect": [
+      "propext"
+    ],
+    "TrackBGate.WarpAndQromBcs.binary_field_mult_group_order_odd": [
+      "propext",
+      "Quot.sound"
+    ],
+    "TrackBGate.BciksExplicitCert.nine_pow_13_lt_two_pow_42": [],
+    "TrackBGate.BciksExplicitCert.two_pow_41_lt_nine_pow_13": [],
+    "TrackBGate.BciksExplicitCert.bciks_m4_cert_of_exponent_le": [
+      "propext",
+      "Quot.sound"
+    ],
+    "TrackBGate.BciksExplicitCert.bciks_m4_fails_of_exponent_ge": [
+      "propext",
+      "Quot.sound"
+    ],
+    "TrackBGate.BciksExplicitCert.tower7_bciks_fails_rom128": [
+      "propext",
+      "Quot.sound"
+    ],
+    "TrackBGate.BciksExplicitCert.tower8_bciks_cert_184b_N20": [
+      "propext",
+      "Quot.sound"
+    ],
+    "TrackBGate.BciksExplicitCert.tower8_bciks_cert_176b_N24": [
+      "propext",
+      "Quot.sound"
+    ],
+    "TrackBGate.BciksExplicitCert.tower8_bciks_fails_qrom128": [
+      "propext",
+      "Quot.sound"
+    ],
+    "TrackBGate.BciksExplicitCert.tower9_bciks_cert_440b_N20": [
+      "propext",
+      "Quot.sound"
+    ],
+    "TrackBGate.BciksExplicitCert.tower9_bciks_cert_432b_N24": [
+      "propext",
+      "Quot.sound"
+    ],
+    "TrackBGate.BciksExplicitCert.qrom_folding_error_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "TrackBGate.BciksExplicitCert.tower9_qrom128_folding_error_negligible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "TrackBGate.BciksExplicitCert.johnson_m4_rho32_one_sub_lt_199_1000": [],
+    "TrackBGate.BciksExplicitCert.johnson_m4_rho32_one_sub_lt_one_fifth": [],
+    "TrackBGate.BciksExplicitCert.rom128_w0_q55_query_cert": [],
+    "TrackBGate.BciksExplicitCert.rom128_w20_q47_query_cert": [],
+    "TrackBGate.BciksExplicitCert.qrom128_r0_q105_query_cert": [],
+    "TrackBGate.ZkBlinding.finSum_zero_fn": [
+      "propext"
+    ],
+    "TrackBGate.ZkBlinding.finSum_congr": [],
+    "TrackBGate.ZkBlinding.finSum_add": [
+      "propext"
+    ],
+    "TrackBGate.ZkBlinding.finSum_mul_left": [
+      "propext"
+    ],
+    "TrackBGate.ZkBlinding.finSum_mul_right": [
+      "propext"
+    ],
+    "TrackBGate.ZkBlinding.vanishing_blind_eval_eq": [],
+    "TrackBGate.ZkBlinding.vanishing_blind_sum_preserved": [],
+    "TrackBGate.ZkBlinding.vanishing_blind_off_domain_bijection": [],
+    "TrackBGate.ZkBlinding.masked_inner_prod_decomp": [
+      "propext"
+    ],
+    "TrackBGate.ZkBlinding.additive_blind_involutive": [
+      "Quot.sound"
+    ],
+    "TrackBGate.ZkBlinding.additive_blind_bijection": [
+      "Quot.sound"
+    ],
+    "TrackBGate.ZkBlinding.finSum_mkZeroSumMask": [
+      "propext",
+      "Quot.sound"
+    ],
+    "TrackBGate.ZkBlinding.zero_sum_mask_preserves_sum": [
+      "propext",
+      "Quot.sound"
+    ],
+    "TrackBGate.CantorStreamingNtt.finSum_comm": [
+      "propext"
+    ],
+    "TrackBGate.CantorStreamingNtt.additive_vanish_coset_invariant": [],
+    "TrackBGate.CantorStreamingNtt.cantor_coset_streaming_eq_full_eval": [
+      "propext"
+    ],
+    "TrackBGate.CantorStreamingNtt.cantorQuotMap_coset_eq": [],
+    "TrackBGate.CantorStreamingNtt.cantor_rs_two_to_one_fold_identity": [],
+    "TrackBGate.CantorStreamingNtt.warp_ivc_chunk_linearity": [
+      "propext"
+    ]
+  }
+}

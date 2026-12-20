@@ -1,0 +1,93 @@
+\section{Implementation and Experimental Evaluation}
+\label{sec:eval}
+
+\subsection{Experimental Setup and OS Peak RSS Methodology}
+\label{sec:eval_setup}
+
+{\sloppy Our zero-dependency safe-Rust crate enforces \texttt{\#![forbid(unsafe\_code)]} with zero external crates and compiles under \texttt{rustc 1.87.0} with \texttt{-C target-cpu=native} on a 22-logical-core x86-64 workstation running Windows~11. To verify the sub-megabyte memory claim without allocator self-reporting bias, every Mode~A and Mode~B benchmark spawns an isolated child process and reads the operating system's \texttt{PeakWorking\allowbreak SetSize} and \texttt{PeakPagefile\allowbreak Usage} via \texttt{K32GetProcess\allowbreak MemoryInfo}, subtracting the median of 5 isolated no-op child process runs ($12{,}414{,}976$\,B working set and $2{,}220{,}032$\,B pagefile in Phase~2, compared against $12{,}386{,}304$\,B in Phase~1) to obtain the exact OS peak RSS delta against a strict $1{,}024.0$\,KiB gate across both 1-thread and 4-thread configurations.\par}
+
+\subsection{Mode~A Cantor-WHIR Wire Sizes, Speedup, and Peak RSS}
+\label{sec:eval_mode_a}
+
+Table~\ref{tab:mode_a_eval} reports measured live serialized wire proof sizes, Phase~1 vs Phase~2 (1-thread and 4-thread) proving times, Phase~2 4-thread verification times, and isolated OS peak RSS deltas across all four BCIKS20 ($m=4$, $\rho_0 = 1/32$, $w=20$) security regimes for $N \in \{2^{16}, 2^{20}\}$.
+
+\begin{table}[t]
+\centering
+\caption{Measured Mode~A coset-streaming Cantor-WHIR wire sizes (KB, bit-identical across Phase~1, Phase~2 1T, and Phase~2 4T), Phase~1 (P1) to Phase~2 (1T, 4T) prover runtimes, 4T speedup, 4T verification latency, and isolated OS peak RSS deltas (KiB; $\rho_0 = 1/32$, $w = 20$, BCIKS20 $m=4$). All 16 runs stay below 1,024\,KiB RSS.}
+\label{tab:mode_a_eval}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+$N$ & Regime (Tower) & KB & P1 (s) & 1T (s) & 4T (s) & Spd & Ver (ms) & RSS 1T/4T \\
+\midrule
+$2^{16}$ & \texttt{Rom128} (T8)      & 60.62  & 9.20   & 1.84   & 1.36  & 6.74$\times$  & 43.79  & 528.0 / 768.0 \\
+$2^{16}$ & \texttt{Qrom85} (T8)      & 81.00  & 4.73   & 2.36   & 1.74  & 2.72$\times$  & 54.61  & 596.0 / 720.0 \\
+$2^{16}$ & \texttt{Q128-32B} (T9)    & 157.00 & 6.95   & 2.51   & 2.07  & 3.36$\times$  & 261.38 & 792.0 / 940.0 \\
+$2^{16}$ & \texttt{Q128-48B} (T9)    & 181.22 & 13.95  & 3.51   & 2.09  & 6.66$\times$  & 249.95 & 696.0 / 804.0 \\
+\midrule
+$2^{20}$ & \texttt{Rom128} (T8)      & 92.73  & 434.31 & 71.05  & 32.36 & 13.42$\times$ & 51.72  & 740.0 / 884.0 \\
+$2^{20}$ & \texttt{Qrom85} (T8)      & 123.70 & 442.76 & 78.30  & 34.22 & 12.94$\times$ & 78.98  & 660.0 / 920.0 \\
+$2^{20}$ & \texttt{Q128-32B} (T9)    & 242.42 & 787.80 & 117.80 & 59.87 & 13.16$\times$ & 427.71 & 812.0 / 1,004.0 \\
+$2^{20}$ & \texttt{Q128-48B} (T9)    & 287.19 & 799.39 & 112.73 & 57.12 & 13.99$\times$ & 334.53 & 724.0 / 872.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At $N = 2^{20}$ ($16$\,MiB witness), live wire sizes match our analytical model within $0.02\text{--}0.58$\,KB and remain bit-identical across Phase~1 and Phase~2 ($94{,}960$\,B or $92.73$\,KB for strict ROM-128, $126{,}672$\,B or $123.70$\,KB for QROM-85, $248{,}240$\,B or $242.42$\,KB for QROM-128 with 32-byte digests, and $294{,}080$\,B or $287.19$\,KB for unconditional 48-byte QROM-128). Single-thread Phase~2 optimizations deliver $5.65\times\text{--}7.09\times$ speedups ($71.05\text{--}117.80$\,s), while the 4-thread persistent worker pool reaches $12.94\times\text{--}13.99\times$ speedups ($32.36\text{--}59.87$\,s) with verification in $51.72\text{--}427.71$\,ms. Every single-thread ($528.0\text{--}812.0$\,KiB) and four-thread ($720.0\text{--}1{,}004.0$\,KiB) run stays strictly below $1{,}024$\,KiB OS peak RSS delta. Figure~\ref{fig:pareto_sizes} visualizes the proof-size Pareto against external baselines and the single-tree lower bounds.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_pareto_sizes.pdf}
+\caption{Post-DKTTZ proof-size Pareto at $N = 2^{20}$ ($\rho_0 = 1/32, w = 20$, BCIKS20 $m=4$). Panel~(a) compares live serialized Cantor-WHIR wire sizes (measured) against 1-tree analytical lower bounds (formula-derived) and published Binius64/SmallWood+ ranges. Panel~(b) shows scaling across $N \in \{2^{16}, 2^{20}, 2^{24}\}$.}
+\label{fig:pareto_sizes}
+\end{figure}
+
+\subsection{Mode~B One-Pass Linear WARP-IVC up to $N = 2^{24}$}
+\label{sec:eval_mode_b}
+
+Table~\ref{tab:mode_b_eval} reports measured one-pass linear chunk-accumulated WARP-IVC ($B = 2^{13} = 8{,}192$ elements) scaling from $N = 2^{16}$ ($8$ chunks) to $N = 2^{24}$ ($2{,}048$ chunks, $256$\,MiB raw witness) under both Tower~8 (32-byte digests, 216-byte receipt) and Tower~9 (48-byte digests, 360-byte receipt).
+
+\begin{table}[t]
+\centering
+\caption{Measured Mode~B one-pass linear Cantor-WARP-IVC ($B = 2^{13}$) scaling up to $N = 2^{24}$ (256\,MiB witness), comparing Phase~1 (P1) against Phase~2 (1T and 4T) with isolated OS peak RSS deltas (KiB). All 12 runs pass honest verification and stay strictly below 1,024\,KiB RSS.}
+\label{tab:mode_b_eval}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+$N$ & Tower & Rcpt (B) & P1 (s) & 1T (s) & 4T (s) & Spd & Ver (ms) & RSS 1T/4T \\
+\midrule
+$2^{16}$ & T8 (32\,B) & 216 & 0.52  & 0.31 & 0.20 & 2.57$\times$  & 194.79 & 496.0 / 524.0 \\
+$2^{16}$ & T9 (48\,B) & 360 & 1.14  & 0.45 & 0.28 & 4.05$\times$  & 292.28 & 772.0 / 680.0 \\
+$2^{20}$ & T8 (32\,B) & 216 & 1.77  & 0.55 & 0.31 & 5.64$\times$  & 241.87 & 508.0 / 532.0 \\
+$2^{20}$ & T9 (48\,B) & 360 & 3.41  & 0.64 & 0.45 & 7.60$\times$  & 332.79 & 764.0 / 232.0 \\
+$2^{24}$ & T8 (32\,B) & 216 & 18.83 & 3.45 & 1.60 & 11.75$\times$ & 279.21 & 496.0 / 548.0 \\
+$2^{24}$ & T9 (48\,B) & 360 & 27.63 & 4.35 & 2.36 & 11.71$\times$ & 400.83 & 772.0 / 800.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At $N = 2^{24}$, Phase~2 Mode~B processes $256$\,MiB of witness elements in $3.45$\,s (1T) and $1.60$\,s (4T, $11.75\times$ speedup, $\approx 160$\,MiB/s) for Tower~8 and $4.35$\,s (1T) and $2.36$\,s (4T, $11.71\times$ speedup, $\approx 108$\,MiB/s) for Tower~9, while holding isolated OS peak RSS deltas at $496.0\text{--}800.0$\,KiB. Across all 16 Mode~A and 12 Mode~B isolated child-process runs ($28/28$), OS peak RSS delta stays strictly below $1{,}024$\,KiB. An optional full per-chunk Cantor additive-RS NTT mode is also verified at $N=2^{16}$ (Tower~8, $1.78$\,s, $440.0$\,KiB RSS delta). Figure~\ref{fig:rss_and_timing} displays OS peak RSS margins alongside Phase~1 and Phase~2 prover runtimes.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_rss_and_timing.pdf}
+\caption{Measured OS peak RSS and Phase~1 to Phase~2 prover runtime across Mode~A (Cantor-WHIR) and Mode~B (WARP-IVC). Panel~(a) plots Phase~2 isolated child-process OS peak RSS deltas (1T and 4T) against the 1,024\,KiB ceiling. Panel~(b) shows Phase~1 and Phase~2 prover runtime scaling across $N \in \{2^{16}, 2^{20}, 2^{24}\}$.}
+\label{fig:rss_and_timing}
+\end{figure}
+
+\subsection{Active Tamper Suite, Assembly Audit, and Constant-Time Verification}
+\label{sec:eval_security}
+
+Three empirical assurance checks complement the Lean~4 formal gate.
+\begin{itemize}
+  \item \emph{Active tamper rejection.} Across 11 fault classes (corrupted claimed sum, OOD evaluation, sumcheck polynomial, PoW nonce, Round-0 leaf, Round-0 Merkle sibling, folded-layer leaf, folded-layer Merkle sibling, final polynomial coefficient, commitment root, and raw serialized wire bit-flips), both \texttt{Rom128} and \texttt{Qrom128-48B} reject $70/70$ ($100\%$) adversarial proofs at $N = 2^{16}$ under both 1-thread and 4-thread provers, and unit tests verify bit-exact 1T, 4T, and 8T wire parity.
+  \item \emph{Release assembly audit.} Inspecting the full release library assembly emitted with \texttt{-C target-cpu=native} confirms zero scalar \texttt{div} or \texttt{idiv} instructions across the entire crate.
+  \item \emph{Dudect timing leakage test~\cite{rbv17dudect}.} Evaluating $50{,}000$ samples per target across all seven secret-touching primitives (Tower~7/8/9 multiplication and inversion plus zero-sum ZK blinding) yields $7/7$ passes with $\max |t| = 1.9248 < 4.5$ (ranging from $0.6381$ on Tower~7 multiplication to $1.9248$ on Tower~8 inversion, and $1.3737$ on ZK blinding). Phase~2 SWAR arithmetic reduces mean $\GF{128}$ multiplication latency from $1{,}124.8$\,ns to $354.8$\,ns and zero-sum blinding latency from $835.8$\,ns to $289.7$\,ns.
+\end{itemize}
+
+\subsection{Scope Boundaries}
+\label{sec:eval_scope}
+
+Three engineering boundaries apply to the reported measurements. First, the default Mode~B sweep commits each incoming chunk via a one-pass 512-leaf Merkle root and commits the final folded extension-field accumulator via full coset-streamed Cantor additive-RS NTT, while full per-chunk Cantor-RS NTT is supported as an optional flag and full recursive IVC decider verification over chunk trees remains future work. Second, on Windows, Tower~9 Mode~A 4-thread \texttt{PeakPagefileUsage} delta reaches $1.86\text{--}2.01$\,MiB when proving, serializing, deserializing, and verifying inside one test process due to virtual heap commit retention across worker threads, while physical \texttt{PeakWorkingSetSize} delta stays strictly below $1{,}024$\,KiB across all 28 isolated child runs ($872.0\text{--}1{,}004.0$\,KiB for Tower~9 4T). Third, all primary proof-size and soundness claims rest exclusively on explicit-constant BCIKS20 ($m=4$), keeping affine combiners~\cite{cwyz26affine} strictly as a labeled secondary reference until explicit non-asymptotic constants are extracted.

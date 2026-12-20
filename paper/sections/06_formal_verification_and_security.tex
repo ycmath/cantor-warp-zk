@@ -1,0 +1,56 @@
+\section{Formal Verification and Security Analysis}
+\label{sec:formal}
+
+\subsection{End-to-End QROM-BCS Soundness and Zero-Knowledge}
+\label{sec:e2e_security}
+
+Composing the interactive $R$-round folding and query error with QROM-BCS compilation~\cite{cdhz25qrombcs} yields the concrete knowledge error of Cantor-WHIR.
+
+\begin{theorem}[Post-DKTTZ Cantor-WHIR Soundness and Completeness]
+\label{thm:e2e_soundness}
+Let $N \in \{2^{16}, 2^{20}, 2^{24}\}$, $\rho_0 = 1/32$, $m = 4$, and $w = 20$ split across $R$ rounds as $w_i = 20 - \lceil\log_2 R\rceil$. Instantiate Cantor-WHIR with explicit-constant BCIKS20 Johnson proximity (Theorem~\ref{thm:bciks}) and domain-separated SHAKE256 binary Merkle trees.
+\begin{enumerate}
+  \item \emph{Exact Completeness ($\mathrm{DFR}=0$).} Every valid witness produces an accepting proof with probability $1$ under coset-streaming NTT evaluation and vanishing-subspace zero-sum blinding.
+  \item \emph{Zero-Knowledge Hiding.} Off-domain Merkle openings at every point $x \notin H$ ($Z_H(x) \ne 0$) are uniformly distributed over the field independently of the witness $w$.
+  \item \emph{Strict ROM-128 and QROM-85 (Tower~8 $\GF{256}$, 32-byte digests).} Each folding step satisfies $\varepsilon_{\mathrm{BCIKS}} \le 2^{-184}$ ($N=2^{20}$) and $\le 2^{-176}$ ($N=2^{24}$), certifying $\varepsilon_{\mathrm{rbr}} \le 2^{-128}$ (ROM-128) and $\varepsilon_{\mathrm{rbr}} \le 2^{-175}$ (QROM-85 balanced with the $Q = 2^{85.3}$ BHT collision ceiling).
+  \item \emph{QROM-128 (Single-Repetition Tower~9 $\GF{512}$).} Each folding step satisfies $\varepsilon_{\mathrm{BCIKS}} \le 2^{-440}$ ($N=2^{20}$) and $\le 2^{-432}$ ($N=2^{24}$), ensuring $16(2^{128}+1)^2(4\cdot \varepsilon_{\mathrm{BCIKS}}) < 2^{-160}$ and total RBR query error $\sum_{i=0}^{R-1} 2^{-w_i}(1-\delta_J(\rho_i, 4))^{q_i} \le 2^{-260}$. With 32-byte digests, collision security matches NIST-PQ-128. With 48-byte digests, $Q^3 / 2^{384} \le 1$ holds unconditionally up to $Q = 2^{128}$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Mathlib-Free Lean 4 Formalization}
+\label{sec:lean_formal}
+
+To guarantee that no algebraic identity, parameter inequality, or anti-cheat gate relies on informal rounding or floating-point arithmetic, we formalize the mathematical backbone in standalone Lean~4.36.0 with zero external libraries (Mathlib-free). Every declaration is audited by inspecting its exact axiom footprint. All 73 declarations across 7 modules compile with zero warnings, zero unfinished proof obligations, zero custom axioms, and zero unchecked kernel evaluation, depending strictly on the three standard Lean core axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+\begin{table}[t]
+\centering
+\caption{Mathlib-free Lean~4.36.0 formalization breakdown across all 7 modules (73 audited declarations, 0 warnings, 0 custom axioms).}
+\label{tab:lean_modules}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Module & Decls & Machine-Checked Theorems \\
+\midrule
+\texttt{CantorTower} & 6 & Inductive \texttt{IsCharTwoField (Tower k)}, Artin--Schreier, \texttt{tEmbed\_mul} \\
+\texttt{DkttzAndJohnson} & 16 & Discrete Cauchy--Schwarz, Johnson cap, $\GF{4}$ 4-coset collision \\
+\texttt{WarpAndQromBcs} & 15 & $R$-round folding, QROM-BCS bound, 4 anti-cheat gate lemmas \\
+\texttt{BciksExplicitCert} & 17 & Squared BCIKS20 T7 fail, T8/T9 certs, query soundness certs \\
+\texttt{ZkBlinding} & 13 & Vanishing-subspace $\mathrm{DFR}=0$, off-domain bijection, zero-sum mask \\
+\texttt{CantorStreamingNtt} & 6 & Coset invariance, streaming NTT identity, 2-to-1 fold, IVC linearity \\
+\texttt{TrackBGate} (root) & 0 & Re-export root unifying all 6 proof submodules \\
+\midrule
+\textbf{Total (7 files)} & \textbf{73} & \textbf{0 sorry, 0 custom axioms, 0 native\_decide, 0 warnings} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:lean_modules} details the six proof submodules and their root aggregator. Key formal highlights follow.
+{\sloppy
+\begin{itemize}
+  \item \emph{All-level Cantor field induction.} \texttt{instIsCharTwoFieldTower} constructs an explicit field instance on \texttt{Tower k} for every $k \in \mathbb{N}$ by proving \texttt{cantor\_as\_no\_root}, covering $\GF{128}$, $\GF{256}$, and $\GF{512}$ uniformly without per-level axioms.
+  \item \emph{Four anti-cheat gate lemmas.} \texttt{WarpAndQromBcs} proves BHT failure for 16-byte digests ($3\cdot 43 > 128$, \texttt{qrom\_merkle\_\allowbreak 128bit\_digest\_bht\_fails}), collapse of 24-byte digests at $Q=2^{64}$ vs 32-byte survival (\texttt{qrom\_merkle\_\allowbreak 192bit\_collapses\_\allowbreak at\_2pow64\_while\_\allowbreak 256bit\_survives}), Grover PoW half-effect (\texttt{qrom\_pow\_\allowbreak grover\_half\_effect}), and odd binary multiplicative order (\texttt{binary\_field\_\allowbreak mult\_group\_order\_odd}).
+  \item \emph{Zero-floating-point BCIKS20 certificates.} \texttt{BciksExplicitCert} proves \texttt{tower7\_bciks\_\allowbreak fails\_rom128}, \texttt{tower8\_bciks\_\allowbreak cert\_184b\_N20}, \texttt{tower8\_bciks\_\allowbreak fails\_qrom128}, \texttt{tower9\_bciks\_\allowbreak cert\_440b\_N20}, \texttt{tower9\_qrom128\_\allowbreak folding\_error\_\allowbreak negligible}, and exact rational query certifications (\texttt{rom128\_w0\_\allowbreak q55\_query\_cert}, \texttt{rom128\_w20\_\allowbreak q47\_query\_cert}, \texttt{qrom128\_r0\_\allowbreak q105\_query\_cert}).
+  \item \emph{Exact streaming and ZK completeness.} \texttt{CantorStreamingNtt} proves \texttt{cantor\_coset\_\allowbreak streaming\_eq\_full\_eval} and \texttt{warp\_ivc\_\allowbreak chunk\_linearity}, while \texttt{ZkBlinding} proves \texttt{vanishing\_blind\_\allowbreak off\_domain\_bijection} and \texttt{zero\_sum\_mask\_\allowbreak preserves\_sum}.
+\end{itemize}
+}

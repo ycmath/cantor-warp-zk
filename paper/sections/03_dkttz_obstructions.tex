@@ -1,0 +1,102 @@
+\section{Cantor-Tower DKTTZ Counterexamples and Field Obstructions}
+\label{sec:dkttz}
+
+Before designing any binary-tower proof system, we test which Reed--Solomon proximity regimes and code families survive characteristic-2 obstructions. We report concrete executable counterexamples on the Cantor tower, a formal impossibility for multiplicative Folded-RS, and an exact field-size audit establishing why $\GF{128}$ fails even at the proved Johnson bound.
+
+\subsection{Additive-Subspace Pullback Collapse Beyond Johnson}
+\label{sec:pullback}
+
+Let $D = F_3 = \GF{8}$ ($N = 256$) be embedded via the canonical Cantor homomorphism inside $F_4 = \GF{16}$ ($q = 65{,}536$), and fix $C = \RS[\GF{16}, D, K=64]$ with rate $\rho = 1/4$. The Johnson distance is $\delta_J = 1 - \sqrt{1/4} = 0.50$, the capacity distance is $\delta_{\mathrm{cap}} = 1 - 1/4 = 0.75$, and the naive capacity-regime proximity-gap bound predicts bad-challenge density at most $N/q = 256/65{,}536 = 0.3906\%$.
+
+Choose a Cantor $\F_2$-linear subspace $V \subset D$ of dimension $d_V$, vanishing polynomial $L_V(X) = \prod_{v \in V}(X + v)$ of degree $|V|$, and quotient image $Q = L_V(D)$ of size $M = N/|V|$. Define received words $u_0(x) = f_0(L_V(x))$ and $u_1(x) = f_1(L_V(x))$ for generic functions $f_0, f_1 : Q \to F_4$. Any subset $S \subset Q$ of size $k_y + 1$ with $k_y = \rho M$ imposes one barycentric linear condition
+\[
+  \sum_{y \in S} w_y \bigl(f_0(y) + z f_1(y)\bigr) = 0, \qquad w_y = \prod_{y' \in S \setminus \{y\}} (y + y')^{-1},
+\]
+which solves uniquely for a bad challenge $z_S \in F_4$ whenever the coefficient of $z$ is nonzero. For that $z_S$, the interpolated quotient polynomial $p_S$ has degree at most $k_y - 1$, so the pullback codeword $P_S(X) = p_S(L_V(X))$ has degree at most $(k_y - 1)|V| = K - |V| < K$ and agrees with $u_0 + z_S u_1$ on all $(k_y + 1)|V|$ points of $L_V^{-1}(S)$. The resulting agreement fraction is $\alpha = \rho + 1/M$, placing $\delta = 1 - \rho - 1/M$ strictly in the beyond-Johnson gap $(0.50, 0.75)$.
+
+\begin{proposition}[Concrete Cantor-Tower Pullback Violations]
+\label{prop:pullback}
+For $C = \RS[\GF{16}, \GF{8}, 64]$ ($\rho = 1/4$, naive density $N/q = 0.3906\%$), three concrete pullback violations hold.
+\begin{enumerate}
+  \item At $d_V = 4$ ($|V|=16, M=16, \alpha = 31.25\%, \delta = 68.75\%$), exhaustive scan of all $\binom{16}{5} = 4{,}368$ subsets produces $0$ pullback 5-agreements for $u_0$ or $u_1$ individually (with non-pullback union bounds $\le 2^{-30.83}$ single and $\le 2^{-286.83}$ correlated), yet yields exactly $4{,}225 / 65{,}536$ ($6.4468\%$) distinct bad challenges $z \in \GF{16}$, violating $N/q$ by $16.50\times$.
+  \item At $d_V = 3$ ($|V|=8, M=32, \alpha = 28.125\%, \delta = 71.875\%$), sampling $45{,}000$ out of $\binom{32}{9} = 28{,}048{,}800$ subsets already witnesses $32{,}583 / 65{,}536$ ($49.7177\%$) distinct bad challenges, violating $N/q$ by at least $127.28\times$.
+  \item At cryptographic scale $N = 2^{20}$, $K = 2^{18}$ ($\rho = 1/4$) over $\GF{128}$ (where naive capacity predicts $108$ bits of soundness), the combinatorial hit count $\binom{M}{\rho M + 1}$ drives actual pullback soundness down to $103.26$ bits at $M=32$, $77.71$ bits at $M=64$, $26.24$ bits at $M=128$, and $0.00$ bits (total collapse, $\binom{256}{65} \approx 2^{205.13} \gg 2^{128}$) at $M = 256$ ($\delta = 74.609\%$).
+\end{enumerate}
+\end{proposition}
+
+\paragraph{BKR10 List Explosion and Exact Johnson Immunity.}
+For a single received word $u(x) = x^{32}$ over Cantor $D = \GF{8}$ ($N=256, K=17, \rho = 17/256 \approx 6.64\%$), every 5-dimensional $\F_2$-subspace $W \subset \GF{8}$ and each of its 8 cosets $W+a$ yields a distinct degree-$\le 16$ codeword $p_{W+a}(x) = L_W(x) + x^{32} + L_W(a)$ matching $u$ on $32/256 = 12.5\%$ (strictly between $\rho$ and $\sqrt{\rho} \approx 25.77\%$). The exact ball contains $\binom{8}{5}_2 \cdot 8 = 97{,}155 \cdot 8 = 777{,}240$ distinct codewords~\cite{bkr10tit}, growing superpolynomially to $2^{109.79}$ at $N = 2^{20}$ and $2^{155.79}$ at $N = 2^{24}$. Similarly, the trace-hyperplane pair $u_0(x) = x^{128}$, $u_1(x) = x^{64}$ on $\GF{8}$ ($K=64$) hits exact $50\%$ agreement (the Johnson wall $\sqrt{\rho}$) for all $255/255$ nonzero challenges $z \in \GF{8}^\times$.
+
+Above the Johnson threshold, characteristic-2 additive structure cannot induce superpolynomial lists. Double-counting agreement pairs with discrete Cauchy--Schwarz (machine-checked in Section~\ref{sec:formal}) yields the unconditional integer bound below.
+
+\begin{theorem}[Integer Johnson List Cap]
+\label{thm:johnson_cap}
+Let $C \subseteq \F^N$ be any code of minimum distance at least $N - (K-1)$ over any finite field $\F$. For any received word $u \in \F^N$ and any integer agreement $A$ satisfying $A^2 > N(K-1)$, the number $L$ of distinct codewords $c \in C$ with $|\{i : c_i = u_i\}| \ge A$ satisfies
+\[
+  L \le \frac{N(A - (K-1))}{A^2 - N(K-1)}.
+\]
+\end{theorem}
+
+For $N=256, K=17$ ($\sqrt{N(K-1)} = 64$), the denominator turns strictly positive at $A = 65$, unconditionally capping $L \le 97$ at $A=65$, $L \le 7$ at $A=80$, and $L \le 2$ at $A=128$ regardless of characteristic 2.
+
+\subsection{Impossibility of Power-of-Two Multiplicative Folded-RS}
+\label{sec:frs_kill}
+
+A natural question is whether Folded Reed--Solomon (FRS) codes could restore capacity-regime proximity gaps $1 - \rho - \eta$ inside the Cantor binary tower. We rule this out structurally.
+
+\begin{theorem}[Odd Multiplicative Order of Binary Towers]
+\label{thm:odd_mult}
+For every integer $k \ge 0$, the multiplicative group order $|F_k^\times| = 2^{2^k} - 1$ is odd. Consequently, no Cantor binary tower field $F_k$ contains a nontrivial power-of-two multiplicative subgroup.
+\end{theorem}
+
+\begin{proof}
+For all $k \ge 0$, $2^k \ge 1$, so $2^{2^k}$ is even and $2^{2^k} - 1 \equiv 1 \pmod{2}$. By Lagrange's theorem, no subgroup of $F_k^\times$ can have order $2^j$ for any $j \ge 1$.
+\end{proof}
+
+Explicit factorization confirms that both group orders are strictly odd,
+\begin{align*}
+  2^{128} - 1 &= 3 \cdot 5 \cdot 17 \cdot 257 \cdot 641 \cdot 65537 \cdot 274177 \cdot 6700417 \cdot 67280421310721,\\
+  2^{128} + 1 &= 59649589127497217 \cdot 5704689200685129054721.
+\end{align*}
+Furthermore, Cantor additive coset shifts $x \mapsto x + a$ have order $2$ in characteristic 2 (breaking cyclic-shift subspace designs of order $s \ge \Theta(1/\eta)$), and $s$-fold alphabet packing ($s \in [16, 64]$) inflates leaf widths to $256\text{--}2{,}048$ bytes. Similarly, tensor-product and generic linear-time expander codes~\cite{gls23brakedown} suffer either an $O(\sqrt{N})$ proof-size floor or tiny proved distance $\Delta_{\min}/3 \approx 0.04$ requiring over $3{,}460$ QROM queries. Thus, Cantor additive-RS coupled with multilinear sumcheck~\cite{zcf24basefold,habock24basefold,dp24fribinius} and WHIR/WARP folding~\cite{acfy25whir,bcfw25warp} at the proved Johnson bound is the surviving post-DKTTZ architecture under invariants I1--I5.
+
+\subsection{Failure of Single-Challenge $\GF{128}$ and Mandatory Tower Escalation}
+\label{sec:field_escalation}
+
+Evaluating Theorem~\ref{thm:bciks} at $m=4$ exposes a second barrier that affects even proved Johnson protocols. Because $\varepsilon_{\mathrm{BCIKS}}$ carries an $n^2/q$ factor, squaring both sides of~\eqref{eq:bciks_err} for $n = 2^{\log_2 n}$, $\rho = 2^{-r}$, and $q = 2^B$ eliminates $\sqrt{2}$ exactly, giving
+\begin{equation}
+\label{eq:bciks_sq}
+  \varepsilon_{\mathrm{BCIKS}}^2 = \frac{9^{13} \cdot 2^{3r + 4\log_2 n}}{2^{14 + 2B}}, \qquad 2^{41} < 9^{13} < 2^{42}.
+\end{equation}
+From~\eqref{eq:bciks_sq} we obtain exact, zero-floating-point necessity and sufficiency bounds (each machine-checked in Lean~4).
+
+\begin{theorem}[Mandatory Cantor Tower Escalation]
+\label{thm:field_escalation}
+Fix $m=4$ and rate $\rho = 1/32$ ($r=5$).
+\begin{enumerate}
+  \item \emph{Tower~7 ($\GF{128}$, $B=128$) fails ROM-128.} At $N = 2^{20}$ ($\log_2 n = 25$), $\varepsilon_{\mathrm{BCIKS}} > 2^{-57}$ ($56.9$ classical bits, $28.5$ QROM bits), failing 128-bit soundness by over $71$ bits. Across $\rho \in \{1/2, \dots, 1/32\}$ at $N=2^{20}$, Tower~7 achieves only $56.9\text{--}70.9$ bits.
+  \item \emph{Tower~8 ($\GF{256}$, $B=256$) certifies ROM-128 and QROM-85, yet fails single-repetition QROM-128.} At $N = 2^{20}$, $\varepsilon_{\mathrm{BCIKS}} \le 2^{-184}$ ($184.9$ bits, certifying $\ge 128$ and $\ge 175$ RBR bits) and at $N = 2^{24}$, $\varepsilon_{\mathrm{BCIKS}} \le 2^{-176}$. However, at $N = 2^{20}$, $\varepsilon_{\mathrm{BCIKS}} > 2^{-185} \gg 2^{-260}$, ruling out single-repetition QROM-128.
+  \item \emph{Tower~9 ($\GF{512}$, $B=512$) certifies single-repetition QROM-128.} We obtain $\varepsilon_{\mathrm{BCIKS}} \le 2^{-440}$ ($440.9$ bits) at $N=2^{20}$ and $\varepsilon_{\mathrm{BCIKS}} \le 2^{-432}$ ($432.9$ bits) at $N=2^{24}$, giving $16\cdot(2^{128}+1)^2\cdot(4\cdot 2^{-432}) < 2^{-160}$ in~\eqref{eq:qrom_bcs}.
+\end{enumerate}
+\end{theorem}
+
+Upgrading QROM-128 from two-repetition Tower~8 (two independent Merkle folding trees plus two 32-byte folded leaves) to single-repetition Tower~9 (one Merkle tree plus one 64-byte folded leaf) strictly reduces wire size while preserving single-tree simplicity ($241.84$\,KB vs $\approx 287.8$\,KB for 32-byte digests at $N=2^{20}$). Table~\ref{tab:dkttz_field_sweep} summarizes the explicit BCIKS20 soundness bits across Towers 7, 8, and 9 alongside the conservative ($C=2^{20}$) affine-combiner comparison~\cite{cwyz26affine}.
+
+\begin{table}[t]
+\centering
+\caption{Explicit-constant BCIKS20 ($m=4$) RBR soundness bits and required query counts at $N = 2^{20}$ across rates $\rho$ and Cantor tower levels, with conservative affine-combiner ($C=2^{20}$) comparison~\cite{cwyz26affine}. Tower~7 ($\GF{128}$) fails all 128-bit regimes.}
+\label{tab:dkttz_field_sweep}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+$\rho$ & $\delta_J(m=4)$ & T7 $\GF{128}$ & T8 $\GF{256}$ & T9 $\GF{512}$ & Aff.~\cite{cwyz26affine} T8 & $q_{\mathrm{ROM}}$ (0/20) & $q_{\mathrm{QROM}}$ (0/20) \\
+\midrule
+$1/2$  & 0.2045 & 70.9\,b & 198.9\,b & 454.9\,b & 236.0\,b & 388 / 328 & 776 / 715 \\
+$1/4$  & 0.4375 & 67.4\,b & 195.4\,b & 451.4\,b & 236.0\,b & 155 / 131 & 309 / 285 \\
+$1/8$  & 0.6022 & 63.9\,b & 191.9\,b & 447.9\,b & 236.0\,b & 97 / 82   & 193 / 178 \\
+$1/16$ & 0.7188 & 60.4\,b & 188.4\,b & 444.4\,b & 236.0\,b & 70 / 60   & 140 / 129 \\
+$1/32$ & 0.8011 & 56.9\,b & 184.9\,b & 440.9\,b & 236.0\,b & 55 / 47   & 110 / 102 \\
+\bottomrule
+\end{tabular}
+\end{table}

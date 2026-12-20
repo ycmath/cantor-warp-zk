@@ -1,0 +1,9 @@
+target/
+.lake/
+__pycache__/
+*.pyc
+.ruff_cache/
+*.exe
+*.pdb
+*.tmp
+paper/cantor_warp_zk_anon.pdf
